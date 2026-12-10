@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Monopoly GO — статистика</title>
+    <meta name="theme-color" content="#101827">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GO Tracker">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <!-- Оформление -->
+    <style>
+        body {
+            font: 15px system-ui;
+            background: #101827;
+            color: #e5edf8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        section {
+            background: #1b2638;
+            border: 1px solid #34445a;
+            border-radius: 14px;
+            padding: 16px;
+            margin: 16px 0;
+            overflow: auto;
+        }
+
+        h1,h2 {
+            margin: 0 0 14px;
+        }
+
+        h2 {
+            font-size: 19px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        td,th {
+            text-align: left;
+            padding: 9px;
+            border-bottom: 1px solid #34445a;
+        }
+
+        input {
+            width: 85px;
+            max-width: 100%;
+            background: #101827;
+            color: white;
+            border: 1px solid #52647e;
+            border-radius: 5px;
+            padding: 6px;
+            font: inherit;
+        }
+
+        progress {
+            width: 100%;
+            accent-color: #51c69a;
+            height: 16px;
+        }
+
+        small {
+            color: #aabbd0;
+        }
+
+        button {
+            background: #4b83dc;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        strong {
+            color: #8ce4bb;
+        }
+
+        input[type=text] {
+            width: 120px;
+        }
+
+        [hidden] {
+            display: none!important;
+        }
+        /* Адаптация для iPhone и iPad */
+        * { box-sizing: border-box; }
+        html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+        body { padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+        input, input[type=text] { font-size: 16px; min-height: 44px; width: 100%; }
+        button { min-height: 44px; font-size: 15px; margin: 4px 0; touch-action: manipulation; }
+        #accounts th, #accounts td { width: 33.33%; }
+        #accounts { table-layout: fixed; }
+        #status { display: block; margin-top: 12px; }
+        @media (max-width: 700px) {
+            section { padding: 12px; }
+            #partners, #wins, #class, #delta { display: block; }
+            #partners tbody, #wins tbody, #class tbody, #delta tbody { display: block; }
+            #partners tr:first-child, #wins tr:first-child, #class tr:first-child, #delta tr:first-child { display: none; }
+            #partners tr, #wins tr, #class tr, #delta tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 12px; margin: 10px 0; border: 1px solid #34445a; border-radius: 12px; background: #101827; }
+            #partners td, #wins td, #class td, #delta td { display: block; min-width: 0; padding: 3px; border: 0; overflow-wrap: anywhere; }
+            td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: #aabbd0; margin-bottom: 5px; }
+            #partners td:first-child, #wins td:first-child, #class td:first-child, #delta td:first-child { grid-column: 1 / -1; font-weight: 600; }
+            main > button { display: block; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Интерфейс -->
+        <main>
+            <h1>Monopoly GO</h1>
+            <small>Редактируемая статистика</small>
+            <section>
+                <h2>Аккаунты и ресурсы</h2>
+                <p>
+                    <button id="toggleTwin" onclick="toggleTwin()">
+                    </button>
+                </p>
+                <table id="accounts">
+                    <tr>
+                        <th>Показатель</th>
+                        <th>Аккаунт 1</th>
+                        <th>Аккаунт 2</th>
+                    </tr>
+                </table>
+            </section>
+            <section>
+                <h2>Статистика партнёрки</h2>
+                <h2 id="total">
+                </h2>
+                <progress id="overall" max="320000">
+                </progress>
+                <p id="remaining">
+                </p>
+                <table id="partners">
+                    <tr>
+                        <th>Партнёр</th>
+                        <th>Мой вклад ≈</th>
+                        <th>Его вклад ≈</th>
+                        <th>Точный итог</th>
+                        <th>Прогресс</th>
+                        <th>До награды</th>
+                        <th>До финала</th>
+                    </tr>
+                </table>
+                <small>Индивидуальные вклады округлены; общий прогресс рассчитывается по точным итогам. Порог ближайшей награды задаётся вручную.</small>
+            </section>
+            <section>
+                <h2>Основное событие</h2>
+                <table id="wins">
+                    <tr>
+                        <th>Аккаунт</th>
+                        <th>Пройдено</th>
+                        <th>Всего уровней</th>
+                        <th>Очки этапа</th>
+                        <th>Цель этапа</th>
+                        <th>Осталось</th>
+                        <th>Награда</th>
+                    </tr>
+                </table>
+            </section>
+            <section>
+                <h2>Статистика поезда</h2>
+                <table id="class">
+                    <tr>
+                        <th>Аккаунт</th>
+                        <th>Пройдено</th>
+                        <th>Всего уровней</th>
+                        <th>Рейтинг</th>
+                        <th>Следующая награда</th>
+                    </tr>
+                </table>
+            </section>
+            <section>
+                <h2>Динамика за день</h2>
+                <p>
+                    <button onclick="newDay()">Начать новый день</button>
+                </p>
+                <p>
+                    <small id="baselineDate">
+                    </small>
+                </p>
+                <table id="delta">
+                    <tr>
+                        <th>Показатель</th>
+                        <th>На начало периода</th>
+                        <th>Сейчас</th>
+                        <th>Изменение</th>
+                    </tr>
+                </table>
+            </section>
+            <button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
+            <p>
+                <small>Имена аккаунтов и всех партнёров редактируются. Удаление твинка скрывает его статистику, но сохраняет данные и партнёрский объект. Повторное добавление восстанавливает его показатели. Поля редактируются. Сохранение работает локально в браузере. Балансы не синхронизируются с игрой. Количество уровней, награды и пороги этапов редактируются вручную.</small>
+            </p>
+            <small id="status" role="status">Данные хранятся на устройстве.</small>
+            <p><small>Установка: откройте сайт в Safari → Поделиться → На экран «Домой».</small></p>
+        </main>
+    <!-- Логика приложения -->
+    <script>
+
+        // Пустой шаблон и загрузка локальных данных
+        function createEmptyState(twinEnabled = true) {
+            return {
+                accounts: ['Net Worth', 'Кубики', 'Жетоны', 'Восстановление / ч', 'Лимит']
+                    .map(label => [label, 0, 0]),
+                partners: Array.from({ length: 4 }, () => ['', 0, 0, 0, 0]),
+                wins: Array.from({ length: 2 }, () => ['', 0, 0, 0, '', 0]),
+                class: Array.from({ length: 2 }, () => ['', 0, 0, '', 0]),
+                names: ['', ''],
+                twinEnabled,
+                baseline: Array(11).fill(0),
+                baselineDate: '',
+                blankFields: true
+            };
+        }
+
+        let d;
+        try {
+            d = JSON.parse(localStorage.getItem('monopoly_go_tracker_public_v1')) || createEmptyState();
+        } catch {
+            d = createEmptyState();
+        }
+
+        // Вспомогательные функции таблиц
+        const fmt = n => n.toLocaleString('ru-RU');
+        function row(id) {
+
+            return document.getElementById(id).insertRow();
+        }
+        function cell(r, t) {
+
+            let c = r.insertCell();
+            c.textContent = t;
+            c.dataset.label = r.closest("table").rows[0].cells[c.cellIndex]?.textContent || "";
+            return c;
+        }
+        function edit(r, a, i) {
+
+            let c = r.insertCell(), e = document.createElement('input');
+            e.type = typeof a[i] === 'number' ? 'number' : 'text';
+            e.min = 0;
+            if (e.type === 'number') e.inputMode = 'numeric';
+            c.dataset.label = r.closest('table').rows[0].cells[c.cellIndex]?.textContent || '';
+            e.setAttribute('aria-label', c.dataset.label);
+            e.placeholder = e.type === 'number' && !d.blankFields ? '0' : '';
+            e.value = typeof a[i] === 'number' && d.blankFields && a[i] === 0 ? '' : a[i];
+            e.oninput = () => {
+
+                a[i] = e.type === 'number' ? Math.max(0, Number(e.value)) : e.value;
+                calc();
+                autoSave();
+            };
+            c.append(e);
+        }
+
+        // Настройки аккаунтов и дневного периода
+        let ps = [], ws = [];
+
+        // Дневная статистика
+        function currentValues() {
+
+            return [d.accounts[1][1], d.accounts[1][2], d.accounts[2][1], d.accounts[2][2], d.accounts[0][1], d.accounts[0][2], d.partners.reduce((s, a) => s + a[3], 0), d.wins[0][1], d.wins[1][1], d.class[0][1], d.class[1][1]];
+        }
+        function newDay() {
+
+            if (!confirm("Обнулить дневную динамику? Текущие показатели и прогресс сохранятся."))
+                return;
+            d.baseline = currentValues();
+            d.baselineDate = new Date().toLocaleString("ru-RU");
+            calc();
+            if (!persist())
+                alert("Динамика сброшена, но браузер не разрешил локальное сохранение");
+        }
+
+        // Имена аккаунтов и управление твинком
+        function accountName(i) {
+
+            return d.names[i];
+        }
+        function nameInput(i) {
+
+            let e = document.createElement("input");
+            e.type = "text";
+            e.value = d.names[i];
+            e.setAttribute("aria-label", "Имя аккаунта");
+            e.oninput = () => {
+
+                d.names[i] = e.value;
+                syncNames();
+                calc();
+                autoSave();
+            };
+            return e;
+        }
+        function syncNames() {
+
+            document.querySelectorAll("[data-account-name]").forEach(e => e.textContent = accountName(Number(e.dataset.accountName)));
+        }
+        function nameCell(r, i) {
+
+            let c = cell(r, accountName(i));
+            c.dataset.accountName = i;
+            return c;
+        }
+        function applyTwin() {
+
+            document.querySelectorAll("#accounts tr > :nth-child(3), #wins tr:nth-child(3), #class tr:nth-child(3)").forEach(e => e.hidden = !d.twinEnabled);
+            document.getElementById("toggleTwin").textContent = d.twinEnabled ? "Убрать твинк" : "Добавить твинк";
+            calc();
+        }
+        function toggleTwin() {
+
+            d.twinEnabled = !d.twinEnabled;
+            applyTwin();
+            persist();
+        }
+
+        // Построение таблиц
+        for (let i = 0; i < 2; i++) {
+
+            let h = document.querySelectorAll("#accounts th")[i + 1];
+
+            h.textContent = "";
+
+            h.append(nameInput(i));
+            h.querySelector("input").placeholder = `Аккаунт ${i + 1}`;
+
+        }
+        for (let a of d.accounts) {
+
+            let r = row('accounts');
+
+            cell(r, a[0]);
+
+            edit(r, a, 1);
+
+            edit(r, a, 2);
+
+        }
+        for (let a of d.partners) {
+
+            let r = row('partners');
+
+            edit(r, a, 0);
+
+            [1, 2, 3].forEach(i => edit(r, a, i));
+
+            let p = document.createElement('progress');
+
+            p.max = 80000;
+
+            r.insertCell().append(p);
+
+            let c = cell(r, '');
+
+            edit(c.parentNode, a, 4);
+
+            let f = cell(r, '');
+
+            ps.push([a, p, c, f]);
+
+        }
+        document.querySelector('#partners th:nth-child(6)').textContent = 'До награды';
+        let th = document.createElement('th');
+        th.textContent = 'Порог награды';
+        document.querySelector('#partners tr').insertBefore(th, document.querySelector('#partners th:last-child'));
+        for (let [i, a] of d.wins.entries()) {
+
+            let r = row('wins');
+
+            nameCell(r, i);
+
+            [1, 5, 2, 3].forEach(i => edit(r, a, i));
+
+            ws.push([a, cell(r, '')]);
+
+            edit(r, a, 4);
+
+        }
+        for (let [i, a] of d.class.entries()) {
+
+            let r = row('class');
+
+            nameCell(r, i);
+
+            [1, 4, 2, 3].forEach(i => edit(r, a, i));
+
+        }
+
+        // Пересчёт прогресса и дневной динамики
+        function calc() {
+
+            let sum = d.partners.reduce((s, a) => s + a[3], 0);
+            document.getElementById('total').textContent = fmt(sum) + ' / 320 000 • ' + (sum / 3200).toFixed(2) + '%';
+            document.getElementById('overall').value = sum;
+            document.getElementById('remaining').textContent = 'До финала: ' + fmt(Math.max(0, 320000 - sum)) + ' • Завершено: ' + d.partners.filter(a => a[3] >= 80000).length + '/4';
+            for (let [a, p, c, f] of ps) {
+
+                p.value = a[3];
+
+                p.title = (a[3] / 800).toFixed(2) + '%';
+
+                c.textContent = fmt(Math.max(0, a[4] - a[3]));
+
+                f.textContent = fmt(Math.max(0, 80000 - a[3]));
+
+            }
+            for (let [a, c] of ws)
+                c.textContent = fmt(Math.max(0, a[3] - a[2]));
+            document.getElementById("baselineDate").textContent = d.baselineDate ? "Начало периода: " + d.baselineDate : "Период не начат";
+            let t = document.getElementById('delta');
+            while (t.rows.length > 1)
+                t.deleteRow(1);
+            const labels = [
+                'Кубики', 'Кубики', 'Жетоны', 'Жетоны', 'Капитал', 'Капитал',
+                'Партнёрство', 'Основное событие', 'Основное событие', 'Турнир', 'Турнир'
+            ];
+            const twinIndices = [1, 3, 5, 8, 10];
+            const values = currentValues();
+            for (const [i, label] of labels.entries()) {
+                const isTwin = twinIndices.includes(i);
+                if (isTwin && !d.twinEnabled) continue;
+                const name = i === 6 ? '' : accountName(isTwin ? 1 : 0);
+                const b = d.baseline[i];
+                const v = values[i];
+                if (!b && !v && !(i === 6 ? d.partners.some(a => a[0].trim()) : name.trim())) continue;
+                const n = name ? `${label} — ${name}` : label;
+
+                let r = row('delta');
+
+                [n, fmt(b), fmt(v), (v > b ? '+' : '') + fmt(v - b)].forEach(x => cell(r, x));
+
+            }
+        }
+
+        // Очистка и локальное сохранение
+        function clearAll() {
+
+            if (!confirm("Удалить все введённые данные, имена и дневную статистику? Это действие нельзя отменить."))
+                return;
+            const cleared = createEmptyState(d.twinEnabled);
+            const old = d;
+            d = cleared;
+            if (persist()) {
+
+                location.reload();
+
+            }
+            else {
+
+                d = old;
+
+                alert("Браузер не разрешил сохранение. Поля будут очищены только в текущем сеансе.");
+
+                document.querySelectorAll("input").forEach(e => {
+
+                    e.value = "";
+                    e.dispatchEvent(new Event("input"));
+                });
+
+                d.baseline = Array(11).fill(0);
+
+                d.baselineDate = "";
+
+                d.blankFields = true;
+
+                calc();
+
+            }
+        }
+        function persist() {
+
+            try {
+
+                localStorage.setItem("monopoly_go_tracker_public_v1", JSON.stringify(d));
+
+                return true;
+
+            }
+            catch {
+
+                return false;
+
+            }
+        }
+        function save() {
+
+            alert(persist() ? "Сохранено" : "Браузер не разрешил локальное сохранение");
+        }
+
+        // Автосохранение и мобильные подписи
+        function autoSave() {
+            document.getElementById('status').textContent = persist() ? 'Изменения сохранены на устройстве' : 'Не удалось сохранить данные: проверьте настройки браузера';
+        }
+        function labelCells() {
+            for (const id of ['partners', 'wins', 'class', 'delta']) {
+                const table = document.getElementById(id);
+                for (const r of Array.from(table.rows).slice(1)) {
+                    for (const c of r.cells) {
+                        c.dataset.label = table.rows[0].cells[c.cellIndex]?.textContent || '';
+                        const input = c.querySelector('input');
+                        if (input) input.setAttribute('aria-label', c.dataset.label);
+                    }
+                }
+            }
+        }
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('./sw.js').catch(() => {
+                document.getElementById('status').textContent = 'Автономный режим недоступен. Проверьте HTTPS.';
+            });
+        }
+        // Первичная отрисовка
+        applyTwin();
+        labelCells();
+    </script>
+</body>
+</html>
