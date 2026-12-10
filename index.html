@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v2.2.1 — статистика</title>
+    <title>GO Tracker v2.3 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -116,15 +116,17 @@
         }
     
 #manualImport label,.event-panel label{display:block;margin:8px 0} #manualImport input:not([type=checkbox]),.event-panel input,#manualImport textarea,#manualImport select,.event-panel select{display:block;width:100%;max-width:100%;font-size:16px;min-height:44px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;padding:8px} #manualImport input[type=checkbox]{width:auto;margin-left:12px} .event-panel{border-top:1px solid #52647e;padding:12px 0} button{margin:3px 0} details{margin:12px 0}
-#eventTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0} #eventTabs button{min-width:0;padding:10px 2px;font-size:12px;min-height:44px} #eventTabs button[aria-pressed=true]{background:#246b50;color:white;outline:2px solid #65d6a5} .event-picker{display:block;width:100%;min-height:44px;font-size:16px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;margin:6px 0 12px} .event-dates,#eventZone{font-size:13px;overflow-wrap:anywhere} </style>
+#eventTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0} #eventTabs button{min-width:0;padding:10px 2px;font-size:12px;min-height:44px} #eventTabs button[aria-pressed=true]{background:#246b50;color:white;outline:2px solid #65d6a5} .event-picker{display:block;width:100%;min-height:44px;font-size:16px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;margin:6px 0 12px} .event-dates,#eventZone{font-size:13px;overflow-wrap:anywhere} 
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#101827;border-top:1px solid #34445a;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));} #bottomNav button{background:transparent;color:#aabbd0;font-size:11px;padding:4px 0;margin:0;min-width:0;min-height:54px;} #bottomNav button span{display:block;font-size:23px;line-height:26px;} #bottomNav button[aria-pressed=true]{color:#8ce4bb;background:#223c36;} #bottomNav button:focus-visible{outline:2px solid #8ce4bb;} summary{cursor:pointer;padding:10px 0;color:#8ce4bb;} #importSettings button{margin-right:5px;} #eventCards>section{padding:10px;} @media(min-width:950px){#bottomNav{padding-left:calc((100% - 950px)/2);padding-right:calc((100% - 950px)/2);}}
+</style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>Monopoly GO</h1>
-            <small>GO Tracker v2.1</small>
-<section><h2>Актуальные события</h2><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
-            <section>
+            <small>GO Tracker v2.3</small>
+<section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
+            <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
                 <p>
                     <button id="toggleTwin" onclick="toggleTwin()">
@@ -138,7 +140,7 @@
                     </tr>
                 </table>
             </section>
-            <section>
+            <section data-page="partners" hidden>
                 <h2>Статистика партнёрки</h2>
                 <h2 id="total">
                 </h2>
@@ -159,8 +161,8 @@
                 </table>
                 <small>Индивидуальные вклады округлены; общий прогресс рассчитывается по точным итогам. Порог ближайшей награды задаётся вручную.</small>
             </section>
-            <section>
-                <h2>Основное событие</h2>
+            <section data-page="events" hidden>
+                <details><summary>Ручная статистика основного события</summary>
                 <table id="wins">
                     <tr>
                         <th>Аккаунт</th>
@@ -171,10 +173,10 @@
                         <th>Осталось</th>
                         <th>Награда</th>
                     </tr>
-                </table>
+                </table></details>
             </section>
-            <section>
-                <h2>Статистика поезда</h2>
+            <section data-page="events" hidden>
+                <details><summary>Ручная статистика турнира</summary>
                 <table id="class">
                     <tr>
                         <th>Аккаунт</th>
@@ -183,9 +185,9 @@
                         <th>Рейтинг</th>
                         <th>Следующая награда</th>
                     </tr>
-                </table>
+                </table></details>
             </section>
-            <section>
+            <section data-page="daily" hidden>
                 <h2>Динамика за день</h2>
                 <p>
                     <button onclick="newDay()">Начать новый день</button>
@@ -203,13 +205,15 @@
                     </tr>
                 </table>
             </section>
-            <button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
+            <section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
             <p>
                 <small>Имена аккаунтов и всех партнёров редактируются. Удаление твинка скрывает его статистику, но сохраняет данные и партнёрский объект. Повторное добавление восстанавливает его показатели. Поля редактируются. Сохранение работает локально в браузере. Балансы не синхронизируются с игрой. Количество уровней, награды и пороги этапов редактируются вручную.</small>
             </p>
             <small id="status" role="status">Данные хранятся на устройстве.</small>
             <p><small>Установка: откройте сайт в Safari → Поделиться → На экран «Домой».</small></p>
+        </section>
         </main>
+<nav id="bottomNav" aria-label="Разделы приложения"><button type="button" data-target="home" aria-pressed="true"><span aria-hidden="true">⌂</span>Главная</button><button type="button" data-target="events" aria-pressed="false"><span aria-hidden="true">★</span>События</button><button type="button" data-target="partners" aria-pressed="false"><span aria-hidden="true">♧</span>Партнёры</button><button type="button" data-target="daily" aria-pressed="false"><span aria-hidden="true">▥</span>Динамика</button><button type="button" data-target="settings" aria-pressed="false"><span aria-hidden="true">⚙</span>Настройки</button></nav>
     <!-- Логика приложения -->
     <script>
 
@@ -528,6 +532,23 @@
         applyTwin();
         labelCells();
     </script>
+<script>
+(function(){
+ const events=document.getElementById('eventsPage'), settings=document.getElementById('importSettings');
+ const importButton=events.querySelector('button[onclick*="eventImport"]');
+ settings.append(importButton,document.getElementById('eventImport'),events.querySelector('details'));
+ const zone=document.getElementById('eventZone');
+ const zoneCopy=document.createElement('p');zoneCopy.id='settingsZone';settings.append(zoneCopy);
+ const nav=document.getElementById('bottomNav'), pages=[...document.querySelectorAll('[data-page]')];
+ const buttons=[...nav.querySelectorAll('button')];
+ function openPage(key,scroll=true){if(!buttons.some(b=>b.dataset.target===key))key='home';for(const page of pages)page.hidden=page.dataset.page!==key;for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.target===key));try{localStorage.setItem('go_tracker_nav_v23',key);}catch{}if(scroll)window.scrollTo(0,0);}
+ for(const b of buttons)b.addEventListener('click',()=>openPage(b.dataset.target));
+ let saved='home';try{saved=localStorage.getItem('go_tracker_nav_v23')||'home';}catch{}openPage(saved,false);
+ window.openTrackerPage=openPage;
+ const updateZone=()=>zoneCopy.textContent='Часовой пояс устройства: '+Intl.DateTimeFormat().resolvedOptions().timeZone;
+ updateZone();window.addEventListener('focus',updateZone);document.addEventListener('visibilitychange',updateZone);
+})();
+</script>
 <script src="events.js"></script>
 </body>
 </html>
