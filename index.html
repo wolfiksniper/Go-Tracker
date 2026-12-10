@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Monopoly GO — статистика</title>
+    <title>GO Tracker v2.2 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -114,14 +114,16 @@
             #partners td:first-child, #wins td:first-child, #class td:first-child, #delta td:first-child { grid-column: 1 / -1; font-weight: 600; }
             main > button { display: block; width: 100%; }
         }
-    </style>
+    
+#manualImport label,.event-panel label{display:block;margin:8px 0} #manualImport input:not([type=checkbox]),.event-panel input,#manualImport textarea,#manualImport select,.event-panel select{display:block;width:100%;max-width:100%;font-size:16px;min-height:44px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;padding:8px} #manualImport input[type=checkbox]{width:auto;margin-left:12px} .event-panel{border-top:1px solid #52647e;padding:12px 0} button{margin:3px 0} details{margin:12px 0}
+</style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>Monopoly GO</h1>
             <small>GO Tracker v2.1</small>
-<section><h2>Актуальные события</h2><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><div id="eventCards"></div></section>
+<section><h2>Актуальные события</h2><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><div id="eventCards"></div></section>
             <section>
                 <h2>Аккаунты и ресурсы</h2>
                 <p>
