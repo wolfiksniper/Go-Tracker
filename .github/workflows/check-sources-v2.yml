@@ -1,0 +1,808 @@
+name: Check data sources v2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-diagnostics-v2
+  cancel-in-progress: false
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4 protego defusedxml
+
+      - name: Advanced source diagnostics
+        shell: bash
+        run: |
+          python <<'PYTHON'
+          import os
+          import re
+          import time
+          import requests
+
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from urllib.parse import urljoin, urlsplit
+          from urllib.robotparser import RobotFileParser
+          from bs4 import BeautifulSoup
+          from protego import Protego
+          from defusedxml import ElementTree as ET
+
+          # ==========================================
+          # CONFIGURATION
+          # ==========================================
+
+          AGENT = "GOTrackerBot"
+          TIMEOUT = 15
+          DELAY = 3
+          MAX_REDIRECTS = 5
+          MAX_ARTICLES = 3
+          MAX_EVENTS = 6
+          MAX_REQUESTS = 45
+          MAX_BYTES = 5_000_000
+
+          WIKI = "https://monopolygo.wiki"
+          DAILY = "https://dailyspinlinks.com"
+          GAMING = "https://gamingroute.com"
+
+          ALLOWED_HOSTS = {
+              "monopolygo.wiki",
+              "dailyspinlinks.com",
+              "gamingroute.com"
+          }
+
+          session = requests.Session()
+          session.headers.update({
+              "User-Agent": AGENT
+          })
+
+          report = []
+          robots_cache = {}
+          response_cache = {}
+          request_count = 0
+
+          # ==========================================
+          # LOGGING
+          # ==========================================
+
+          def log(message=""):
+              message = str(message)
+              print(message, flush=True)
+              report.append(message)
+
+          def section(title):
+              log()
+              log("=" * 60)
+              log(title)
+              log("=" * 60)
+
+          def safe_url(url):
+              try:
+                  parts = urlsplit(url)
+                  return (
+                      parts.scheme == "https"
+                      and parts.hostname in ALLOWED_HOSTS
+                      and parts.username is None
+                      and parts.password is None
+                      and parts.port in (None, 443)
+                  )
+              except ValueError:
+                  return False
+
+          # ==========================================
+          # HTTP REQUESTS
+          # ==========================================
+
+          def raw_request(url):
+              global request_count
+
+              if not safe_url(url):
+                  log(f"UNSAFE URL SKIPPED: {url}")
+                  return None
+
+              if request_count >= MAX_REQUESTS:
+                  log("REQUEST LIMIT REACHED")
+                  return None
+
+              request_count += 1
+              time.sleep(DELAY)
+
+              try:
+                  with session.get(
+                      url,
+                      timeout=TIMEOUT,
+                      allow_redirects=False,
+                      stream=True
+                  ) as response:
+
+                      log(f"HTTP {response.status_code}: {url}")
+
+                      content = bytearray()
+
+                      if response.status_code == 200:
+                          for chunk in response.iter_content(65536):
+                              content.extend(chunk)
+
+                              if len(content) > MAX_BYTES:
+                                  log("RESPONSE TOO LARGE")
+                                  return None
+
+                      response._content = bytes(content)
+                      response._content_consumed = True
+
+                      return response
+
+              except requests.RequestException as error:
+                  log(f"REQUEST ERROR: {error}")
+                  return None
+
+          # ==========================================
+          # ROBOTS.TXT
+          # ==========================================
+
+          def get_robots(url):
+              parts = urlsplit(url)
+              origin = f"{parts.scheme}://{parts.netloc}"
+
+              if origin in robots_cache:
+                  return robots_cache[origin]
+
+              robots_url = origin + "/robots.txt"
+
+              for _ in range(MAX_REDIRECTS + 1):
+                  response = raw_request(robots_url)
+
+                  if response is None:
+                      break
+
+                  if response.is_redirect:
+                      target = urljoin(
+                          robots_url,
+                          response.headers.get("Location", "")
+                      )
+
+                      if not safe_url(target):
+                          break
+
+                      if urlsplit(target).netloc != parts.netloc:
+                          log("CROSS-HOST ROBOTS REDIRECT SKIPPED")
+                          break
+
+                      robots_url = target
+                      continue
+
+                  if response.status_code != 200:
+                      break
+
+                  text = response.text
+
+                  if "<html" in text.lower():
+                      log("INVALID ROBOTS RESPONSE")
+                      break
+
+                  if not re.search(
+                      r"(?im)^\s*user-agent\s*:",
+                      text
+                  ):
+                      log("ROBOTS RULES UNVERIFIED")
+                      break
+
+                  modern = Protego.parse(text)
+
+                  standard = RobotFileParser()
+                  standard.parse(text.splitlines())
+
+                  robots_cache[origin] = (
+                      modern,
+                      standard
+                  )
+
+                  log(f"ROBOTS VERIFIED: {origin}")
+
+                  return robots_cache[origin]
+
+              robots_cache[origin] = None
+              log(f"ROBOTS UNVERIFIED: {origin}")
+
+              return None
+
+          def allowed(url):
+              rules = get_robots(url)
+
+              if rules is None:
+                  return False
+
+              modern, standard = rules
+
+              result = modern.can_fetch(url, AGENT)
+              old_result = standard.can_fetch(AGENT, url)
+
+              log(
+                  f"ROBOTS: {url} | "
+                  f"Protego={result} | "
+                  f"RobotFileParser={old_result}"
+              )
+
+              if result != old_result:
+                  log("ROBOTS PARSER DISAGREEMENT")
+
+              # Conservative policy:
+              # both parsers must allow the request.
+              if not result or not old_result:
+                  return False
+
+              delay = modern.crawl_delay(AGENT)
+
+              if delay and delay > DELAY:
+                  log(f"CRAWL DELAY: {delay} seconds")
+                  log("SKIPPED: delay exceeds diagnostic policy")
+                  return False
+
+              return True
+
+          # ==========================================
+          # SAFE REDIRECTS
+          # ==========================================
+
+          def fetch(url):
+              original = url
+              visited = set()
+
+              if original in response_cache:
+                  return response_cache[original]
+
+              for _ in range(MAX_REDIRECTS + 1):
+
+                  if not safe_url(url):
+                      log(f"URL SKIPPED: {url}")
+                      return None
+
+                  if url in visited:
+                      log("REDIRECT LOOP")
+                      return None
+
+                  visited.add(url)
+
+                  if not allowed(url):
+                      log(f"ROBOTS DISALLOWED: {url}")
+                      return None
+
+                  response = raw_request(url)
+
+                  if response is None:
+                      return None
+
+                  if response.is_redirect:
+                      target = urljoin(
+                          url,
+                          response.headers.get("Location", "")
+                      )
+
+                      log(f"REDIRECT: {url} -> {target}")
+
+                      if urlsplit(target).netloc != urlsplit(url).netloc:
+                          log("CROSS-HOST REDIRECT SKIPPED")
+                          return None
+
+                      url = target
+                      continue
+
+                  if response.status_code == 200:
+                      response_cache[original] = response
+                      response_cache[url] = response
+                      return response
+
+                  if response.status_code in (403, 429):
+                      log("ACCESS DENIED OR RATE LIMITED")
+                      return None
+
+                  return None
+
+              log("REDIRECT LIMIT REACHED")
+              return None
+
+          # ==========================================
+          # RSS / ATOM
+          # ==========================================
+
+          def local_name(tag):
+              return tag.split("}")[-1].lower()
+
+          def inspect_feed(url):
+              log(f"CHECK FEED: {url}")
+
+              response = fetch(url)
+
+              if response is None:
+                  return []
+
+              try:
+                  root = ET.fromstring(response.content)
+              except Exception:
+                  log("INVALID RSS/ATOM XML")
+                  return []
+
+              if local_name(root.tag) not in (
+                  "rss", "feed", "rdf"
+              ):
+                  log("NOT RSS/ATOM")
+                  return []
+
+              entries = [
+                  item for item in root.iter()
+                  if local_name(item.tag) in (
+                      "item", "entry"
+                  )
+              ]
+
+              log(f"VALID RSS/ATOM: {len(entries)} entries")
+
+              links = []
+
+              for entry in entries[:MAX_ARTICLES]:
+                  title = ""
+                  date = ""
+                  link = ""
+
+                  for child in entry:
+                      tag = local_name(child.tag)
+
+                      if tag == "title":
+                          title = child.text or ""
+
+                      elif tag in (
+                          "pubdate",
+                          "published",
+                          "updated",
+                          "date"
+                      ):
+                          date = child.text or ""
+
+                      elif tag == "link":
+                          rel = child.get("rel", "alternate")
+
+                          if rel == "alternate":
+                              link = (
+                                  child.get("href")
+                                  or child.text
+                                  or ""
+                              )
+
+                  log(f"RSS TITLE: {title}")
+                  log(f"RSS DATE: {date}")
+                  log(f"RSS LINK: {link}")
+
+                  if link:
+                      link = urljoin(response.url, link)
+
+                      if safe_url(link):
+                          links.append(link)
+
+              return links
+
+          # ==========================================
+          # HTML TABLES
+          # ==========================================
+
+          def integer(text):
+              text = text.strip()
+
+              if not re.fullmatch(
+                  r"[0-9][0-9,.\s\u00a0]*",
+                  text
+              ):
+                  return None
+
+              return int(re.sub(r"\D", "", text))
+
+          def inspect_tables(soup):
+              tables = soup.find_all("table")
+
+              log(f"HTML TABLES: {len(tables)}")
+
+              for number, table in enumerate(tables, 1):
+                  rows = table.find_all("tr")
+
+                  if not rows:
+                      continue
+
+                  headers = [
+                      cell.get_text(" ", strip=True)
+                      for cell in rows[0].find_all(
+                          ["th", "td"]
+                      )
+                  ]
+
+                  log(f"TABLE {number}: {len(rows)} rows")
+                  log("HEADERS: " + " | ".join(headers))
+
+                  normalized = [
+                      value.lower() for value in headers
+                  ]
+
+                  def column(pattern):
+                      return next(
+                          (
+                              i for i, value
+                              in enumerate(normalized)
+                              if re.search(pattern, value)
+                          ),
+                          None
+                      )
+
+                  level_col = column(
+                      r"milestone|level|stage|tier|^#?$"
+                  )
+
+                  points_col = column(
+                      r"point|score|cost"
+                  )
+
+                  reward_col = column(
+                      r"reward|prize"
+                  )
+
+                  if None in (
+                      level_col,
+                      points_col,
+                      reward_col
+                  ):
+                      log("NOT A RECOGNIZED REWARD TABLE")
+                      continue
+
+                  parsed = []
+                  invalid_rows = 0
+
+                  for row in rows[1:]:
+                      cells = row.find_all(["td", "th"])
+
+                      if len(cells) <= max(
+                          level_col,
+                          points_col,
+                          reward_col
+                      ):
+                          invalid_rows += 1
+                          continue
+
+                      level = integer(
+                          cells[level_col].get_text(
+                              " ", strip=True
+                          )
+                      )
+
+                      points = integer(
+                          cells[points_col].get_text(
+                              " ", strip=True
+                          )
+                      )
+
+                      reward = cells[reward_col].get_text(
+                          " ", strip=True
+                      )
+
+                      if not reward:
+                          reward = " ".join(
+                              img.get("alt", "")
+                              for img in
+                              cells[reward_col].find_all("img")
+                          ).strip()
+
+                      if (
+                          level is None
+                          or level < 1
+                          or level > 500
+                          or points is None
+                          or points < 1
+                          or not reward
+                      ):
+                          invalid_rows += 1
+                          continue
+
+                      parsed.append(
+                          (level, points, reward)
+                      )
+
+                  if not parsed:
+                      log("NO VALID REWARD ROWS")
+                      continue
+
+                  levels = [row[0] for row in parsed]
+
+                  missing = sorted(
+                      set(range(1, max(levels) + 1))
+                      - set(levels)
+                  )
+
+                  duplicates = sorted({
+                      level for level in levels
+                      if levels.count(level) > 1
+                  })
+
+                  log(f"VALID LEVELS: {len(parsed)}")
+                  log(f"FIRST LEVEL: {min(levels)}")
+                  log(f"LAST LEVEL: {max(levels)}")
+                  log(f"MISSING LEVELS: {missing}")
+                  log(f"DUPLICATE LEVELS: {duplicates}")
+                  log(f"INVALID ROWS: {invalid_rows}")
+
+                  log(
+                      "POINTS COLUMN: "
+                      + headers[points_col]
+                  )
+
+                  if (
+                      not missing
+                      and not duplicates
+                      and invalid_rows == 0
+                      and levels == sorted(levels)
+                  ):
+                      log("TABLE SEQUENCE: VALID")
+                  else:
+                      log("TABLE SEQUENCE: CHECK REQUIRED")
+
+                  if max(levels) <= 20:
+                      log("POSSIBLE PREVIEW OR SHORT TABLE")
+
+                  log(
+                      "FULL EVENT COMPLETENESS: "
+                      "requires independent expected level count"
+                  )
+
+                  log(f"FIRST ROW: {parsed[0]}")
+                  log(f"LAST ROW: {parsed[-1]}")
+
+          # ==========================================
+          # PAGE INSPECTION
+          # ==========================================
+
+          def inspect_page(url):
+              response = fetch(url)
+
+              if response is None:
+                  return None
+
+              soup = BeautifulSoup(
+                  response.text,
+                  "html.parser"
+              )
+
+              if soup.title:
+                  log(
+                      "PAGE TITLE: "
+                      + soup.title.get_text(
+                          " ", strip=True
+                      )
+                  )
+
+              for item in soup.find_all("time")[:10]:
+                  log(
+                      "TIME: "
+                      + str(item.get("datetime", ""))
+                      + " "
+                      + item.get_text(" ", strip=True)
+                  )
+
+              for item in soup.find_all("meta"):
+                  prop = item.get("property", "")
+
+                  if prop in (
+                      "article:published_time",
+                      "article:modified_time"
+                  ):
+                      log(
+                          prop + ": "
+                          + item.get("content", "")
+                      )
+
+              inspect_tables(soup)
+
+              return soup
+
+          # ==========================================
+          # WIKI EVENT DISCOVERY
+          # ==========================================
+
+          section("MONOPOLY GO WIKI")
+
+          index_url = WIKI + "/tag/events"
+          index = inspect_page(index_url)
+
+          articles = inspect_feed(
+              WIKI + "/tag/events/rss/"
+          )
+
+          if index is not None:
+
+              for link in index.select(
+                  "article a[href]"
+              ):
+                  href = urljoin(
+                      index_url,
+                      link["href"]
+                  )
+
+                  path = urlsplit(href).path
+
+                  if (
+                      safe_url(href)
+                      and path != "/"
+                      and not path.startswith(
+                          (
+                              "/tag/",
+                              "/author/",
+                              "/events/",
+                              "/account/"
+                          )
+                      )
+                  ):
+                      articles.append(href)
+
+          articles = list(
+              dict.fromkeys(articles)
+          )[:MAX_ARTICLES]
+
+          log(f"ARTICLE CANDIDATES: {len(articles)}")
+
+          event_links = {}
+
+          def discover_events(soup, base):
+              if soup is None:
+                  return
+
+              for link in soup.find_all(
+                  "a", href=True
+              ):
+                  url = urljoin(base, link["href"])
+                  path = urlsplit(url).path
+
+                  if (
+                      safe_url(url)
+                      and urlsplit(url).hostname
+                      == "monopolygo.wiki"
+                      and path.startswith("/events/")
+                      and path.rstrip("/") != "/events"
+                  ):
+                      event_links[url] = link.get_text(
+                          " ", strip=True
+                      )
+
+          discover_events(index, index_url)
+
+          for article in articles:
+              section(f"WIKI ARTICLE: {article}")
+
+              soup = inspect_page(article)
+
+              discover_events(soup, article)
+
+          section("WIKI EVENT PAGES")
+
+          log(f"EVENT CANDIDATES: {len(event_links)}")
+
+          for url, title in list(
+              event_links.items()
+          )[:MAX_EVENTS]:
+
+              section(f"EVENT: {title}")
+              log(f"EVENT URL: {url}")
+
+              inspect_page(url)
+
+          # ==========================================
+          # DAILY SPIN LINKS
+          # ==========================================
+
+          section("DAILY SPIN LINKS")
+
+          inspect_page(
+              DAILY + "/monopoly-go-events-today/"
+          )
+
+          inspect_feed(
+              DAILY + "/feed/"
+          )
+
+          # ==========================================
+          # GAMING ROUTE
+          # ==========================================
+
+          section("GAMING ROUTE")
+
+          inspect_page(
+              GAMING + "/monopoly-go-events-today/"
+          )
+
+          # ==========================================
+          # EXISTING PARSER INSPECTION
+          # ==========================================
+
+          section("EXISTING GO TRACKER PARSER")
+
+          parser_path = Path(
+              "scripts/update_events.py"
+          )
+
+          if parser_path.exists():
+              lines = parser_path.read_text(
+                  encoding="utf-8"
+              ).splitlines()
+
+              for number, line in enumerate(lines, 1):
+                  if re.search(
+                      r"robots|user.agent|can_fetch|"
+                      r"RobotFileParser|WIKI_ALLOWED",
+                      line,
+                      re.IGNORECASE
+                  ):
+                      log(f"LINE {number}: {line}")
+          else:
+              log("EXISTING PARSER NOT FOUND")
+
+          # ==========================================
+          # FINAL REPORT
+          # ==========================================
+
+          section("DIAGNOSTICS COMPLETE")
+
+          log(
+              "UTC: "
+              + datetime.now(timezone.utc).isoformat()
+          )
+
+          log(f"TOTAL HTTP REQUESTS: {request_count}")
+          log("NO APPLICATION DATA MODIFIED")
+          log("NO EVENTS DATABASE MODIFIED")
+          log("EVENT CANDIDATES ARE NOT VERIFIED ACTIVE")
+          log("ROBOTS ALLOWANCE IS NOT A REUSE LICENSE")
+
+          result = "\n".join(report)
+
+          Path("source-diagnostics-v2.txt").write_text(
+              result,
+              encoding="utf-8"
+          )
+
+          summary = os.environ.get(
+              "GITHUB_STEP_SUMMARY"
+          )
+
+          if summary:
+              with open(
+                  summary,
+                  "a",
+                  encoding="utf-8"
+              ) as file:
+                  file.write(
+                      "# GO Tracker diagnostics v2\n\n"
+                  )
+                  file.write("````text\n")
+                  file.write(result)
+                  file.write("\n````\n")
+
+          PYTHON
+
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-tracker-diagnostics-v2
+          path: source-diagnostics-v2.txt
+          retention-days: 7
+          if-no-files-found: warn
