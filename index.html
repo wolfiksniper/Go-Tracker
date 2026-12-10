@@ -120,7 +120,8 @@
     <!-- Интерфейс -->
         <main>
             <h1>Monopoly GO</h1>
-            <small>Редактируемая статистика</small>
+            <small>GO Tracker v2.1</small>
+<section><h2>Актуальные события</h2><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><div id="eventCards"></div></section>
             <section>
                 <h2>Аккаунты и ресурсы</h2>
                 <p>
@@ -200,7 +201,7 @@
                     </tr>
                 </table>
             </section>
-            <button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
+            <button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
             <p>
                 <small>Имена аккаунтов и всех партнёров редактируются. Удаление твинка скрывает его статистику, но сохраняет данные и партнёрский объект. Повторное добавление восстанавливает его показатели. Поля редактируются. Сохранение работает локально в браузере. Балансы не синхронизируются с игрой. Количество уровней, награды и пороги этапов редактируются вручную.</small>
             </p>
@@ -525,5 +526,6 @@
         applyTwin();
         labelCells();
     </script>
+<script src="events.js"></script>
 </body>
 </html>
