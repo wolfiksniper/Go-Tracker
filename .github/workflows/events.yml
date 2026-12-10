@@ -1,10 +1,12 @@
 name: Update event database
 on:
+  schedule:
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: go-tracker-pages
   cancel-in-progress: false
@@ -17,8 +19,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Optional source checks
-        if: ${{ vars.WIKI_ALLOWED == 'true' || vars.DAILY_ALLOWED == 'true' || vars.GAMING_ALLOWED == 'true' }}
-        continue-on-error: true
         env:
           WIKI_ALLOWED: ${{ vars.WIKI_ALLOWED }}
           DAILY_ALLOWED: ${{ vars.DAILY_ALLOWED }}
@@ -26,11 +26,17 @@ jobs:
         run: |
           pip install requests protego beautifulsoup4 defusedxml
           python scripts/update_events.py
+      - name: Persist last good database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add events.json
+          if ! git diff --cached --quiet; then git commit -m "Update event database"; git push; fi
       - name: Stage public files only
         run: |
           mkdir -p public
           cp index.html events.js events.json sw.js manifest.webmanifest icon-*.png public/
-          if [ -f source-status.json ]; then cat source-status.json >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f source-status.json ]; then cp source-status.json public/; cat source-status.json >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
