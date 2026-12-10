@@ -1,0 +1,28 @@
+name: Source Discovery v3.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 protego
+      - name: Discover permitted sources
+        env:
+          WIKI_DISCOVERY_ALLOWED: ${{ vars.WIKI_DISCOVERY_ALLOWED }}
+          SUPER_DISCOVERY_ALLOWED: ${{ vars.SUPER_DISCOVERY_ALLOWED }}
+          ALUCARE_DISCOVERY_ALLOWED: ${{ vars.ALUCARE_DISCOVERY_ALLOWED }}
+          DAILY_DISCOVERY_ALLOWED: ${{ vars.DAILY_DISCOVERY_ALLOWED }}
+          GAMING_DISCOVERY_ALLOWED: ${{ vars.GAMING_DISCOVERY_ALLOWED }}
+        run: python scripts/source_discovery_v31.py
+      - run: cat discovery-v31/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-discovery-v31
+          path: discovery-v31/
