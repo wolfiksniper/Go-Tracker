@@ -1,0 +1,1351 @@
+name: Check data sources v4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-diagnostics-v4
+  cancel-in-progress: false
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4 protego defusedxml
+
+      - name: Final source diagnostics
+        shell: bash
+        run: |
+          python <<'PYTHON'
+          import os
+          import re
+          import json
+          import time
+          import requests
+
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from urllib.parse import urljoin, urlsplit, urldefrag
+          from urllib.robotparser import RobotFileParser
+          from collections import Counter
+          from bs4 import BeautifulSoup
+          from protego import Protego
+          from defusedxml import ElementTree as ET
+
+          # ==========================================
+          # CONFIGURATION
+          # ==========================================
+
+          AGENT = "GOTrackerBot"
+
+          WIKI = "https://monopolygo.wiki"
+          DAILY = "https://dailyspinlinks.com"
+          GAMING = "https://gamingroute.com"
+
+          HOSTS = {
+              "monopolygo.wiki",
+              "dailyspinlinks.com",
+              "gamingroute.com"
+          }
+
+          MAX_REQUESTS = 45
+          MAX_REDIRECTS = 5
+          MAX_ARTICLES = 3
+          MAX_EVENT_PAGES = 6
+          MAX_DAILY_PAGES = 3
+          MAX_BYTES = 5_000_000
+
+          DELAY = 4
+          TIMEOUT = 15
+
+          OUT = Path("diagnostics-v4")
+          OUT.mkdir(exist_ok=True)
+
+          session = requests.Session()
+          session.headers.update({
+              "User-Agent": AGENT
+          })
+
+          report = []
+          robots_cache = {}
+          response_cache = {}
+          blocked_hosts = set()
+          event_candidates = {}
+          daily_candidates = {}
+          legal_candidates = {}
+          table_results = []
+
+          request_count = 0
+
+          # ==========================================
+          # LOGGING
+          # ==========================================
+
+          def log(message=""):
+              message = str(message)
+              print(message, flush=True)
+              report.append(message)
+
+          def section(title):
+              log()
+              log("=" * 65)
+              log(title)
+              log("=" * 65)
+
+          def save_json(name, data):
+              path = OUT / name
+              path.parent.mkdir(
+                  parents=True,
+                  exist_ok=True
+              )
+              path.write_text(
+                  json.dumps(
+                      data,
+                      ensure_ascii=False,
+                      indent=2,
+                      default=str
+                  ),
+                  encoding="utf-8"
+              )
+
+          def safe_url(url):
+              try:
+                  p = urlsplit(url)
+
+                  if not (
+                      p.scheme == "https"
+                      and p.hostname in HOSTS
+                      and p.username is None
+                      and p.password is None
+                      and p.port in (None, 443)
+                  ):
+                      return False
+
+                  if p.query:
+                      return False
+
+                  forbidden = (
+                      "/api",
+                      "/wp-json",
+                      "/account",
+                      "/login",
+                      "/register",
+                      "/settings",
+                      "/notifications",
+                      "/inbox"
+                  )
+
+                  path = p.path.lower()
+
+                  return not any(
+                      path == item
+                      or path.startswith(item + "/")
+                      for item in forbidden
+                  )
+
+              except ValueError:
+                  return False
+
+          def absolute(base, href):
+              return urldefrag(
+                  urljoin(base, href)
+              )[0]
+
+          # ==========================================
+          # HTTP
+          # ==========================================
+
+          def raw_request(url):
+              global request_count
+
+              if not safe_url(url):
+                  log(f"URL SKIPPED: {url}")
+                  return None
+
+              host = urlsplit(url).hostname
+
+              if host in blocked_hosts:
+                  return None
+
+              if request_count >= MAX_REQUESTS:
+                  log("REQUEST LIMIT REACHED")
+                  return None
+
+              request_count += 1
+              time.sleep(DELAY)
+
+              try:
+                  with session.get(
+                      url,
+                      timeout=TIMEOUT,
+                      allow_redirects=False,
+                      stream=True
+                  ) as response:
+
+                      log(
+                          f"HTTP {response.status_code}: "
+                          f"{url}"
+                      )
+
+                      if response.status_code in (
+                          401, 403, 429, 503
+                      ):
+                          blocked_hosts.add(host)
+                          log("STOPPING REQUESTS TO HOST")
+                          return None
+
+                      body = bytearray()
+
+                      if response.status_code == 200:
+                          for chunk in response.iter_content(
+                              65536
+                          ):
+                              body.extend(chunk)
+
+                              if len(body) > MAX_BYTES:
+                                  log("RESPONSE TOO LARGE")
+                                  return None
+
+                      # FIX V3:
+                      # HTTP headers are case-insensitive.
+                      headers = {
+                          key.lower(): value
+                          for key, value in
+                          response.headers.items()
+                      }
+
+                      return {
+                          "url": url,
+                          "status": response.status_code,
+                          "headers": headers,
+                          "body": bytes(body)
+                      }
+
+              except requests.RequestException as error:
+                  log(f"REQUEST ERROR: {error}")
+                  return None
+
+          def redirect_target(response):
+              if response["status"] not in (
+                  301, 302, 303, 307, 308
+              ):
+                  return None
+
+              location = response["headers"].get(
+                  "location"
+              )
+
+              if not location:
+                  log("REDIRECT WITHOUT LOCATION")
+                  return None
+
+              return absolute(
+                  response["url"],
+                  location
+              )
+
+          def same_host(first, second):
+              return (
+                  urlsplit(first).netloc
+                  == urlsplit(second).netloc
+              )
+
+          # ==========================================
+          # ROBOTS.TXT
+          # ==========================================
+
+          def get_robots(url):
+              p = urlsplit(url)
+              origin = f"{p.scheme}://{p.netloc}"
+
+              if origin in robots_cache:
+                  return robots_cache[origin]
+
+              current = origin + "/robots.txt"
+              visited = set()
+
+              for _ in range(MAX_REDIRECTS + 1):
+
+                  if current in visited:
+                      break
+
+                  visited.add(current)
+
+                  response = raw_request(current)
+
+                  if response is None:
+                      break
+
+                  target = redirect_target(response)
+
+                  if target:
+                      if (
+                          not safe_url(target)
+                          or not same_host(current, target)
+                      ):
+                          break
+
+                      current = target
+                      continue
+
+                  if response["status"] != 200:
+                      break
+
+                  text = response["body"].decode(
+                      "utf-8-sig",
+                      errors="replace"
+                  )
+
+                  if (
+                      "<html" in text.lower()
+                      or not re.search(
+                          r"(?im)^\s*user-agent\s*:",
+                          text
+                      )
+                  ):
+                      break
+
+                  modern = Protego.parse(text)
+
+                  standard = RobotFileParser()
+                  standard.parse(text.splitlines())
+
+                  robots_cache[origin] = (
+                      modern,
+                      standard
+                  )
+
+                  save_json(
+                      f"robots/{p.hostname}.json",
+                      {
+                          "url": current,
+                          "rules": text
+                      }
+                  )
+
+                  log(f"ROBOTS VERIFIED: {origin}")
+
+                  return robots_cache[origin]
+
+              robots_cache[origin] = None
+
+              log(f"ROBOTS UNVERIFIED: {origin}")
+
+              return None
+
+          def allowed(url):
+              rules = get_robots(url)
+
+              if rules is None:
+                  return False
+
+              modern, standard = rules
+
+              first = modern.can_fetch(url, AGENT)
+              second = standard.can_fetch(AGENT, url)
+
+              log(
+                  f"ROBOTS: {url} | "
+                  f"Protego={first} | "
+                  f"Standard={second}"
+              )
+
+              if not first or not second:
+                  return False
+
+              delay = modern.crawl_delay(AGENT)
+
+              if delay and delay > DELAY:
+                  log("CRAWL DELAY EXCEEDS POLICY")
+                  return False
+
+              rate = modern.request_rate(AGENT)
+
+              if rate and rate.requests:
+                  if rate.seconds / rate.requests > DELAY:
+                      log("REQUEST RATE EXCEEDS POLICY")
+                      return False
+
+              return True
+
+          # ==========================================
+          # SAFE FETCH
+          # ==========================================
+
+          def fetch(url):
+              original = url
+              visited = set()
+
+              if url in response_cache:
+                  return response_cache[url]
+
+              for _ in range(MAX_REDIRECTS + 1):
+
+                  if not safe_url(url):
+                      return None
+
+                  if url in visited:
+                      log("REDIRECT LOOP")
+                      return None
+
+                  visited.add(url)
+
+                  if not allowed(url):
+                      log(f"ROBOTS SKIPPED: {url}")
+                      return None
+
+                  response = raw_request(url)
+
+                  if response is None:
+                      return None
+
+                  target = redirect_target(response)
+
+                  if target:
+                      log(f"REDIRECT: {url} -> {target}")
+
+                      if (
+                          not safe_url(target)
+                          or not same_host(url, target)
+                      ):
+                          log("REDIRECT SKIPPED")
+                          return None
+
+                      url = target
+                      continue
+
+                  if response["status"] == 200:
+                      response_cache[original] = response
+                      response_cache[url] = response
+                      return response
+
+                  return None
+
+              log("REDIRECT LIMIT REACHED")
+              return None
+
+          # ==========================================
+          # RSS
+          # ==========================================
+
+          def inspect_rss():
+              section("WIKI RSS")
+
+              response = fetch(
+                  WIKI + "/tag/events/rss"
+              )
+
+              if response is None:
+                  return []
+
+              try:
+                  root = ET.fromstring(
+                      response["body"]
+                  )
+              except Exception as error:
+                  log(f"RSS ERROR: {error}")
+                  return []
+
+              def local(tag):
+                  return tag.split("}")[-1].lower()
+
+              entries = [
+                  item for item in root.iter()
+                  if local(item.tag) in (
+                      "item", "entry"
+                  )
+              ]
+
+              log(f"RSS ENTRIES: {len(entries)}")
+
+              result = []
+              articles = []
+
+              for entry in entries[:30]:
+                  item = {}
+
+                  for child in entry:
+                      tag = local(child.tag)
+
+                      if tag in (
+                          "title",
+                          "pubdate",
+                          "published",
+                          "updated"
+                      ):
+                          item[tag] = child.text or ""
+
+                      elif tag == "link":
+                          if child.get(
+                              "rel", "alternate"
+                          ) == "alternate":
+
+                              href = (
+                                  child.get("href")
+                                  or child.text
+                                  or ""
+                              )
+
+                              if href:
+                                  item["link"] = absolute(
+                                      response["url"],
+                                      href
+                                  )
+
+                  result.append(item)
+
+                  link = item.get("link", "")
+                  title = item.get("title", "")
+
+                  if (
+                      safe_url(link)
+                      and same_host(link, WIKI)
+                      and re.search(
+                          r"today.?s events",
+                          title,
+                          re.I
+                      )
+                  ):
+                      articles.append(link)
+
+              save_json("wiki_rss.json", result)
+
+              return list(
+                  dict.fromkeys(articles)
+              )[:MAX_ARTICLES]
+
+          # ==========================================
+          # LINK DISCOVERY
+          # ==========================================
+
+          LEGAL = re.compile(
+              r"terms|copyright|license|licence|"
+              r"legal|contact|support|privacy",
+              re.I
+          )
+
+          def register_link(url, label):
+              if not safe_url(url):
+                  return
+
+              p = urlsplit(url)
+              path = p.path.lower().rstrip("/")
+
+              if LEGAL.search(path):
+                  legal_candidates[url] = label[:150]
+
+              if p.hostname == "monopolygo.wiki":
+                  if re.search(
+                      r"^/events?/.+|"
+                      r"^/tournaments?/.+|"
+                      r"^/milestones?/.+",
+                      path
+                  ):
+                      event_candidates[url] = label[:150]
+
+              if p.hostname == "dailyspinlinks.com":
+                  if (
+                      "monopoly" in path
+                      and re.search(
+                          r"reward|milestone|"
+                          r"tournament|event",
+                          path
+                      )
+                      and path !=
+                      "/monopoly-go-events-today"
+                  ):
+                      daily_candidates[url] = label[:150]
+
+          def inspect_links(soup, base, name):
+              result = []
+
+              for tag in soup.find_all(
+                  "a", href=True
+              )[:1500]:
+
+                  url = absolute(
+                      base,
+                      tag["href"]
+                  )
+
+                  if not safe_url(url):
+                      continue
+
+                  text = tag.get_text(
+                      " ", strip=True
+                  )[:150]
+
+                  result.append({
+                      "url": url,
+                      "text": text
+                  })
+
+                  register_link(url, text)
+
+              save_json(
+                  f"pages/{name}/links.json",
+                  result
+              )
+
+              log(f"PUBLIC LINKS: {len(result)}")
+
+          # ==========================================
+          # EMBEDDED JSON DISCOVERY
+          # ==========================================
+
+          def inspect_embedded(soup, base, name):
+              found = []
+
+              def walk(value, depth=0):
+                  if depth > 12:
+                      return
+
+                  if isinstance(value, dict):
+                      for key, item in list(
+                          value.items()
+                      )[:200]:
+                          walk(item, depth + 1)
+
+                  elif isinstance(value, list):
+                      for item in value[:200]:
+                          walk(item, depth + 1)
+
+                  elif isinstance(value, str):
+                      if value.startswith((
+                          "https://",
+                          "/events/",
+                          "/tournaments/"
+                      )):
+                          register_link(
+                              absolute(base, value),
+                              "Embedded JSON"
+                          )
+
+              for index, tag in enumerate(
+                  soup.find_all("script")
+              ):
+                  text = (
+                      tag.string
+                      or tag.get_text()
+                      or ""
+                  ).strip()
+
+                  if not text:
+                      continue
+
+                  try:
+                      data = json.loads(text)
+                  except (
+                      ValueError,
+                      RecursionError
+                  ):
+                      continue
+
+                  found.append({
+                      "script": index,
+                      "type": tag.get("type", ""),
+                      "length": len(text),
+                      "root_type": type(data).__name__,
+                      "root_keys": (
+                          list(data.keys())[:50]
+                          if isinstance(data, dict)
+                          else []
+                      )
+                  })
+
+                  walk(data)
+
+              save_json(
+                  f"pages/{name}/embedded_json.json",
+                  found
+              )
+
+              log(f"JSON OBJECTS: {len(found)}")
+
+          # ==========================================
+          # NUMERIC PARSING
+          # ==========================================
+
+          def number(value):
+              value = str(value).strip()
+
+              if not re.fullmatch(
+                  r"\d[\d,\s\u00a0]*",
+                  value
+              ):
+                  return None
+
+              return int(
+                  re.sub(r"\D", "", value)
+              )
+
+          def first_number(value):
+              match = re.search(
+                  r"\d[\d,]*",
+                  str(value)
+              )
+
+              return (
+                  number(match.group(0))
+                  if match else None
+              )
+
+          def cell_text(cell):
+              return cell.get_text(
+                  " ", strip=True
+              )
+
+          # ==========================================
+          # REWARD TABLES
+          # ==========================================
+
+          def inspect_tables(soup, name, url):
+              tables = soup.find_all("table")
+
+              log(f"HTML TABLES: {len(tables)}")
+
+              for index, table in enumerate(
+                  tables[:20], 1
+              ):
+                  rows = table.find_all("tr")
+
+                  if not rows:
+                      continue
+
+                  heading = table.find_previous(
+                      ["h1", "h2", "h3", "h4"]
+                  )
+
+                  title = (
+                      cell_text(heading)
+                      if heading else ""
+                  )
+
+                  headers = [
+                      cell_text(cell)
+                      for cell in rows[0].find_all(
+                          ["th", "td"]
+                      )
+                  ]
+
+                  log(f"TABLE {index}: {title}")
+                  log("HEADERS: " + " | ".join(headers))
+                  log(f"HTML ROWS: {len(rows)}")
+
+                  normalized = [
+                      item.lower()
+                      for item in headers
+                  ]
+
+                  def column(pattern):
+                      return next(
+                          (
+                              i for i, value
+                              in enumerate(normalized)
+                              if re.search(pattern, value)
+                          ),
+                          None
+                      )
+
+                  level_col = column(
+                      r"milestone|level|stage|tier|^#$"
+                  )
+
+                  points_col = column(
+                      r"point|score|cost"
+                  )
+
+                  reward_col = column(
+                      r"reward|prize"
+                  )
+
+                  parsed = []
+                  rejected = []
+                  raw_samples = []
+
+                  for row in rows[1:]:
+                      cells = row.find_all(
+                          ["td", "th"],
+                          recursive=False
+                      )
+
+                      if not cells:
+                          continue
+
+                      texts = [
+                          cell_text(cell)
+                          for cell in cells
+                      ]
+
+                      if len(raw_samples) < 3:
+                          raw_samples.append(texts)
+
+                      level_cell = row.select_one(
+                          ".mgo-rw-num"
+                      )
+
+                      points_cell = row.select_one(
+                          ".mgo-rw-pts"
+                      )
+
+                      reward_cell = row.select_one(
+                          ".mgo-rw-rewards"
+                      )
+
+                      if any(
+                          cell is None
+                          for cell in (
+                              level_cell,
+                              points_cell,
+                              reward_cell
+                          )
+                      ):
+                          if None in (
+                              level_col,
+                              points_col,
+                              reward_col
+                          ):
+                              continue
+
+                          if len(cells) <= max(
+                              level_col,
+                              points_col,
+                              reward_col
+                          ):
+                              continue
+
+                          level_cell = cells[level_col]
+                          points_cell = cells[points_col]
+                          reward_cell = cells[reward_col]
+
+                      level = number(
+                          cell_text(level_cell)
+                      )
+
+                      cumulative_tag = (
+                          points_cell.select_one(
+                              ".mgo-rw-cum"
+                          )
+                      )
+
+                      cumulative = (
+                          first_number(
+                              cell_text(cumulative_tag)
+                          )
+                          if cumulative_tag else None
+                      )
+
+                      # FIX V2/V3:
+                      # Separate stage and total points.
+                      clone = BeautifulSoup(
+                          str(points_cell),
+                          "html.parser"
+                      )
+
+                      for tag in clone.select(
+                          ".mgo-rw-cum"
+                      ):
+                          tag.decompose()
+
+                      points = number(
+                          clone.get_text(
+                              " ", strip=True
+                          )
+                      )
+
+                      rewards = cell_text(
+                          reward_cell
+                      )
+
+                      icons = [
+                          {
+                              "alt": img.get("alt", ""),
+                              "title": img.get("title", "")
+                          }
+                          for img in reward_cell.find_all(
+                              "img"
+                          )
+                      ]
+
+                      if (
+                          level is None
+                          or level < 1
+                          or level > 500
+                          or points is None
+                          or points < 1
+                          or not (rewards or icons)
+                      ):
+                          rejected.append(texts)
+                          continue
+
+                      parsed.append({
+                          "level": level,
+                          "points": points,
+                          "cumulative": cumulative,
+                          "reward": rewards,
+                          "icons": icons
+                      })
+
+                  if not parsed:
+                      save_json(
+                          f"pages/{name}/table_{index}.json",
+                          {
+                              "heading": title,
+                              "headers": headers,
+                              "html_rows": len(rows),
+                              "samples": raw_samples
+                          }
+                      )
+                      log("NO REWARD ROWS RECOGNIZED")
+                      continue
+
+                  levels = [
+                      item["level"]
+                      for item in parsed
+                  ]
+
+                  missing = sorted(
+                      set(range(1, max(levels) + 1))
+                      - set(levels)
+                  )
+
+                  duplicates = sorted(
+                      level
+                      for level, count in
+                      Counter(levels).items()
+                      if count > 1
+                  )
+
+                  running_total = 0
+                  cumulative_errors = []
+
+                  for item in parsed:
+                      running_total += item["points"]
+
+                      if (
+                          item["cumulative"] is not None
+                          and item["cumulative"]
+                          != running_total
+                      ):
+                          cumulative_errors.append(
+                              item["level"]
+                          )
+
+                  sequence_valid = (
+                      not missing
+                      and not duplicates
+                      and not rejected
+                      and levels == sorted(levels)
+                  )
+
+                  # Search for a nearby declared count.
+                  context = ""
+
+                  if heading:
+                      context += cell_text(heading)
+
+                  if table.parent:
+                      context += " " + cell_text(
+                          table.parent
+                      )[:3000]
+
+                  expected_candidates = sorted({
+                      int(match)
+                      for match in re.findall(
+                          r"\b(\d{1,3})\s+"
+                          r"(?:milestones|levels|stages)\b",
+                          context,
+                          re.I
+                      )
+                      if 1 <= int(match) <= 500
+                  })
+
+                  result = {
+                      "source": url,
+                      "heading": title,
+                      "headers": headers,
+                      "parsed_levels": len(parsed),
+                      "first_level": min(levels),
+                      "last_level": max(levels),
+                      "missing_levels": missing,
+                      "duplicate_levels": duplicates,
+                      "rejected_rows": len(rejected),
+                      "sequence_valid": sequence_valid,
+                      "cumulative_errors": cumulative_errors,
+                      "sum_of_points_column": running_total,
+                      "expected_count_candidates":
+                          expected_candidates,
+                      "possible_preview": max(levels) <= 20,
+                      "completeness": "UNVERIFIED"
+                  }
+
+                  table_results.append(result)
+
+                  # Diagnostic samples only:
+                  # do not republish a complete source table.
+                  save_json(
+                      f"pages/{name}/table_{index}.json",
+                      {
+                          "validation": result,
+                          "first_rows": parsed[:3],
+                          "last_rows": parsed[-2:],
+                          "rejected_samples": rejected[:3]
+                      }
+                  )
+
+                  log(f"VALID LEVELS: {len(parsed)}")
+                  log(f"LAST LEVEL: {max(levels)}")
+                  log(f"MISSING LEVELS: {missing}")
+                  log(f"DUPLICATES: {duplicates}")
+                  log(f"SEQUENCE VALID: {sequence_valid}")
+                  log(f"CUMULATIVE ERRORS: {cumulative_errors}")
+                  log(f"EXPECTED COUNT: {expected_candidates}")
+
+                  if max(levels) <= 20:
+                      log("POSSIBLE PREVIEW TABLE")
+
+                  log("FULL COMPLETENESS: UNVERIFIED")
+
+          # ==========================================
+          # PAGE INSPECTION
+          # ==========================================
+
+          def inspect_page(url, name):
+              section(f"PAGE: {url}")
+
+              response = fetch(url)
+
+              if response is None:
+                  return
+
+              base = response["url"]
+
+              soup = BeautifulSoup(
+                  response["body"],
+                  "html.parser"
+              )
+
+              title = (
+                  cell_text(soup.title)
+                  if soup.title else ""
+              )
+
+              log(f"TITLE: {title}")
+
+              text = soup.get_text(
+                  " ", strip=True
+              )
+
+              suspended = bool(
+                  re.search(
+                      r"automated event schedules.{0,50}"
+                      r"suspended|"
+                      r"automated event schedules.{0,50}"
+                      r"no longer available",
+                      text,
+                      re.I
+                  )
+              )
+
+              if suspended:
+                  log("EVENT SCHEDULE SUSPENSION NOTICE")
+
+              dates = []
+
+              for tag in soup.find_all("time")[:100]:
+                  dates.append({
+                      "datetime": tag.get("datetime", ""),
+                      "text": cell_text(tag)
+                  })
+
+              headings = [
+                  cell_text(tag)[:200]
+                  for tag in soup.find_all(
+                      ["h1", "h2", "h3", "h4"]
+                  )[:100]
+              ]
+
+              save_json(
+                  f"pages/{name}/page_info.json",
+                  {
+                      "requested_url": url,
+                      "final_url": base,
+                      "title": title,
+                      "schedule_suspended": suspended,
+                      "headings": headings,
+                      "dates": dates
+                  }
+              )
+
+              inspect_links(soup, base, name)
+              inspect_embedded(soup, base, name)
+              inspect_tables(soup, name, base)
+
+          # ==========================================
+          # TERMS AND LICENSE REVIEW
+          # ==========================================
+
+          LEGAL_PATTERNS = {
+              "automated_access":
+                  r"automat|scrap|crawl|robot|bot\b",
+              "data_collection":
+                  r"data collection|extract|"
+                  r"systematic|database",
+              "redistribution":
+                  r"redistribut|republish|"
+                  r"reproduc|copying",
+              "license":
+                  r"license|licence|permission",
+              "copyright":
+                  r"copyright|intellectual property",
+              "commercial_use":
+                  r"commercial|non-commercial",
+              "access_restrictions":
+                  r"access control|prohibit|restrict"
+          }
+
+          def inspect_legal(url, index):
+              section(f"LEGAL REVIEW: {url}")
+
+              response = fetch(url)
+
+              if response is None:
+                  return
+
+              soup = BeautifulSoup(
+                  response["body"],
+                  "html.parser"
+              )
+
+              title = (
+                  cell_text(soup.title)
+                  if soup.title else ""
+              )
+
+              text = soup.get_text(
+                  " ", strip=True
+              )
+
+              findings = {}
+
+              for category, pattern in (
+                  LEGAL_PATTERNS.items()
+              ):
+                  findings[category] = len(
+                      re.findall(
+                          pattern,
+                          text,
+                          re.I
+                      )
+                  )
+
+              save_json(
+                  f"legal/document_{index}.json",
+                  {
+                      "url": response["url"],
+                      "title": title,
+                      "keyword_counts": findings,
+                      "reuse_permission":
+                          "NOT_ESTABLISHED",
+                      "manual_review_required": True
+                  }
+              )
+
+              log(f"LEGAL TITLE: {title}")
+              log(f"KEYWORD COUNTS: {findings}")
+              log("REUSE PERMISSION NOT ESTABLISHED")
+
+          # ==========================================
+          # MAIN
+          # ==========================================
+
+          try:
+              section("WIKI LIVE EVENT SCHEDULE")
+
+              inspect_page(
+                  WIKI + "/events",
+                  "wiki_live_events"
+              )
+
+              inspect_page(
+                  WIKI + "/tag/events",
+                  "wiki_event_index"
+              )
+
+              articles = inspect_rss()
+
+              log(f"ARTICLES FOUND: {len(articles)}")
+
+              for index, url in enumerate(
+                  articles, 1
+              ):
+                  inspect_page(
+                      url,
+                      f"wiki_article_{index}"
+                  )
+
+              section("WIKI INDIVIDUAL EVENTS")
+
+              log(
+                  f"EVENT CANDIDATES: "
+                  f"{len(event_candidates)}"
+              )
+
+              for index, url in enumerate(
+                  list(event_candidates)[:MAX_EVENT_PAGES],
+                  1
+              ):
+                  inspect_page(
+                      url,
+                      f"wiki_event_{index}"
+                  )
+
+              section("DAILY SPIN LINKS")
+
+              inspect_page(
+                  DAILY +
+                  "/monopoly-go-events-today/",
+                  "daily_main"
+              )
+
+              for index, url in enumerate(
+                  list(daily_candidates)[:MAX_DAILY_PAGES],
+                  1
+              ):
+                  inspect_page(
+                      url,
+                      f"daily_event_{index}"
+                  )
+
+              section("GAMING ROUTE")
+
+              inspect_page(
+                  GAMING +
+                  "/monopoly-go-events-today/",
+                  "gaming_schedule"
+              )
+
+              section("TERMS AND LICENSES")
+
+              legal_candidates[
+                  WIKI + "/terms-of-use"
+              ] = "Known Wiki terms"
+
+              selected = [
+                  WIKI + "/terms-of-use"
+              ]
+
+              for host in sorted(HOSTS):
+                  candidates = [
+                      url for url in legal_candidates
+                      if urlsplit(url).hostname == host
+                      and re.search(
+                          r"terms|license|licence|copyright",
+                          urlsplit(url).path,
+                          re.I
+                      )
+                  ]
+
+                  selected.extend(candidates[:2])
+
+              for index, url in enumerate(
+                  list(dict.fromkeys(selected))[:6],
+                  1
+              ):
+                  inspect_legal(url, index)
+
+          finally:
+              save_json(
+                  "wiki_event_candidates.json",
+                  event_candidates
+              )
+
+              save_json(
+                  "daily_event_candidates.json",
+                  daily_candidates
+              )
+
+              save_json(
+                  "legal_candidates.json",
+                  legal_candidates
+              )
+
+              save_json(
+                  "table_validation.json",
+                  table_results
+              )
+
+              save_json(
+                  "final_status.json",
+                  {
+                      "checked_at": datetime.now(
+                          timezone.utc
+                      ).isoformat(),
+                      "http_requests": request_count,
+                      "blocked_hosts": sorted(blocked_hosts),
+                      "wiki_event_candidates":
+                          len(event_candidates),
+                      "daily_event_candidates":
+                          len(daily_candidates),
+                      "recognized_reward_tables":
+                          len(table_results),
+                      "complete_tables_verified": 0,
+                      "reuse_permission":
+                          "NOT_ESTABLISHED",
+                      "production_update": False
+                  }
+              )
+
+              section("DIAGNOSTICS COMPLETE")
+
+              log(f"TOTAL REQUESTS: {request_count}")
+              log(f"BLOCKED HOSTS: {sorted(blocked_hosts)}")
+              log(f"REWARD TABLES: {len(table_results)}")
+              log("FULL COMPLETENESS REQUIRES REVIEW")
+              log("REUSE PERMISSION REQUIRES REVIEW")
+              log("NO PRODUCTION FILES MODIFIED")
+
+              (OUT / "summary.txt").write_text(
+                  "\n".join(report),
+                  encoding="utf-8"
+              )
+
+          PYTHON
+
+      - name: Create GitHub summary
+        if: always()
+        shell: bash
+        run: |
+          echo "# GO Tracker diagnostics v4" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f diagnostics-v4/summary.txt ]; then
+            echo '````text' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 100 diagnostics-v4/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '````' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download the full diagnostic artifact." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload diagnostics ZIP artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-tracker-diagnostics-v4
+          path: diagnostics-v4/
+          retention-days: 7
+          compression-level: 9
+          if-no-files-found: warn
