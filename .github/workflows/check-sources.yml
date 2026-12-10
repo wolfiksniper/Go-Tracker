@@ -1,0 +1,263 @@
+name: Check data sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Check Monopoly GO sources
+        shell: bash
+        run: |
+          python <<'PYTHON'
+          import requests
+          import time
+          import os
+          import xml.etree.ElementTree as ET
+
+          from urllib.robotparser import RobotFileParser
+          from urllib.parse import urljoin
+          from bs4 import BeautifulSoup
+
+          AGENT = "GOTrackerBot"
+          TIMEOUT = 15
+
+          sources = [
+              (
+                  "Monopoly GO Wiki",
+                  "https://monopolygo.wiki",
+                  "/tag/events"
+              ),
+              (
+                  "Daily Spin Links",
+                  "https://dailyspinlinks.com",
+                  "/monopoly-go-events-today/"
+              ),
+              (
+                  "SuperCheats",
+                  "https://www.supercheats.com",
+                  "/"
+              ),
+              (
+                  "StickerHub",
+                  "https://app.stickerhub.io",
+                  "/event"
+              ),
+              (
+                  "Gaming Route",
+                  "https://gamingroute.com",
+                  "/monopoly-go-events-today/"
+              )
+          ]
+
+          session = requests.Session()
+          session.headers.update({
+              "User-Agent": AGENT
+          })
+
+          report = []
+
+          def log(message):
+              print(message, flush=True)
+              report.append(message)
+
+          def request(url):
+              time.sleep(2)
+              try:
+                  response = session.get(
+                      url,
+                      timeout=TIMEOUT,
+                      allow_redirects=False
+                  )
+                  log(f"HTTP {response.status_code}: {url}")
+
+                  if response.is_redirect:
+                      log("Redirect: " +
+                          response.headers.get("Location", ""))
+
+                  return response
+
+              except requests.RequestException as error:
+                  log(f"REQUEST ERROR: {error}")
+                  return None
+
+          def inspect_page(response):
+              soup = BeautifulSoup(
+                  response.text,
+                  "html.parser"
+              )
+
+              tables = soup.find_all("table")
+
+              log(f"HTML TABLES: {len(tables)}")
+
+              for number, table in enumerate(tables, 1):
+                  rows = table.find_all("tr")
+
+                  headers = [
+                      cell.get_text(" ", strip=True)
+                      for cell in table.find_all("th")
+                  ]
+
+                  log(
+                      f"TABLE {number}: "
+                      f"{len(rows)} rows"
+                  )
+
+                  if headers:
+                      log("HEADERS: " +
+                          " | ".join(headers[:10]))
+
+              feeds = soup.find_all(
+                  "link",
+                  rel="alternate"
+              )
+
+              discovered = []
+
+              for feed in feeds:
+                  feed_type = feed.get("type", "")
+
+                  if "rss" in feed_type or "atom" in feed_type:
+                      href = feed.get("href")
+
+                      if href:
+                          url = urljoin(response.url, href)
+                          discovered.append(url)
+                          log(f"DISCOVERED FEED: {url}")
+
+              return discovered
+
+          def inspect_feed(response):
+              try:
+                  root = ET.fromstring(response.content)
+                  tag = root.tag.split("}")[-1].lower()
+
+                  if tag not in ("rss", "feed", "rdf"):
+                      log("NOT AN RSS/ATOM FEED")
+                      return
+
+                  items = [
+                      element for element in root.iter()
+                      if element.tag.split("}")[-1]
+                      in ("item", "entry")
+                  ]
+
+                  log(f"VALID RSS/ATOM: {len(items)} items")
+
+                  for item in items[:3]:
+                      title = next(
+                          (
+                              element.text
+                              for element in item
+                              if element.tag.split("}")[-1]
+                              == "title"
+                          ),
+                          None
+                      )
+
+                      if title:
+                          log(f"FEED TITLE: {title}")
+
+              except ET.ParseError:
+                  log("NOT A VALID XML FEED")
+
+          for name, base, path in sources:
+
+              log("")
+              log("=" * 60)
+              log(f"SOURCE: {name}")
+              log("=" * 60)
+
+              robots_url = base + "/robots.txt"
+              robots_response = request(robots_url)
+
+              if robots_response is None:
+                  log("ROBOTS: unavailable. Skipping source.")
+                  continue
+
+              if robots_response.status_code != 200:
+                  log("ROBOTS: unverified. Skipping source.")
+                  continue
+
+              robots_text = robots_response.text
+
+              if "<html" in robots_text.lower():
+                  log("ROBOTS: unexpected HTML. Skipping.")
+                  continue
+
+              parser = RobotFileParser()
+              parser.set_url(robots_url)
+              parser.parse(robots_text.splitlines())
+
+              log("ROBOTS.TXT:")
+              log(robots_text[:12000])
+
+              page_url = base + path
+              discovered = []
+
+              if parser.can_fetch(AGENT, page_url):
+                  log("PAGE ROBOTS: ALLOWED")
+
+                  response = request(page_url)
+
+                  if response is not None:
+                      if response.status_code == 200:
+                          discovered = inspect_page(response)
+              else:
+                  log("PAGE ROBOTS: DISALLOWED")
+
+              candidates = [
+                  base + "/rss/",
+                  base + "/feed/",
+                  base + "/rss.xml",
+                  base + "/tag/events/rss/",
+                  base + "/tag/events/feed/"
+              ]
+
+              candidates.extend(discovered)
+
+              for feed_url in dict.fromkeys(candidates):
+
+                  if not feed_url.startswith(base + "/"):
+                      log(f"EXTERNAL FEED SKIPPED: {feed_url}")
+                      continue
+
+                  if not parser.can_fetch(AGENT, feed_url):
+                      log(f"RSS DISALLOWED: {feed_url}")
+                      continue
+
+                  response = request(feed_url)
+
+                  if response is not None:
+                      if response.status_code == 200:
+                          inspect_feed(response)
+
+          log("")
+          log("DIAGNOSTICS COMPLETE")
+          log("Robots permission is not a data reuse license.")
+
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+
+          if summary:
+              with open(summary, "a", encoding="utf-8") as file:
+                  file.write("# GO Tracker source diagnostics\n\n")
+                  file.write("```text\n")
+                  file.write("\n".join(report))
+                  file.write("\n```\n")
+
+          PYTHON
