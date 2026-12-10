@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v2.8 — статистика</title>
+    <title>GO Tracker v2.8.1 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -119,13 +119,28 @@
 #eventTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0} #eventTabs button{min-width:0;padding:10px 2px;font-size:12px;min-height:44px} #eventTabs button[aria-pressed=true]{background:#246b50;color:white;outline:2px solid #65d6a5} .event-picker{display:block;width:100%;min-height:44px;font-size:16px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;margin:6px 0 12px} .event-dates,#eventZone{font-size:13px;overflow-wrap:anywhere} 
 body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#101827;border-top:1px solid #34445a;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));} #bottomNav button{background:transparent;color:#aabbd0;font-size:11px;padding:4px 0;margin:0;min-width:0;min-height:54px;} #bottomNav button span{display:block;font-size:23px;line-height:26px;} #bottomNav button[aria-pressed=true]{color:#8ce4bb;background:#223c36;} #bottomNav button:focus-visible{outline:2px solid #8ce4bb;} summary{cursor:pointer;padding:10px 0;color:#8ce4bb;} #importSettings button{margin-right:5px;} #eventCards>section{padding:10px;} @media(min-width:950px){#bottomNav{padding-left:calc((100% - 950px)/2);padding-right:calc((100% - 950px)/2);}}
 #historyPanel{border-top:1px solid #34445a;margin-top:18px;padding-top:16px} #historyPanel select{background:#101827;color:inherit;border:1px solid #52647e;border-radius:6px;padding:8px;min-height:44px;font:inherit;width:100%} #historyPanel label{display:block;margin:8px 0} #historyChart{width:100%;height:auto;display:block} #historyRows{overflow:auto;max-height:350px} #historyPanel td,#historyPanel th{white-space:nowrap;font-size:13px} #historySummary{white-space:pre-line} #periodButtons{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0} #periodButtons button{flex:1;padding:8px 4px;font-size:13px;background:#26374b} #periodButtons button[aria-pressed=true]{background:#28594b;color:#a6f2d0} #historyPanel label[hidden]{display:none} #delta td:last-child{font-weight:bold} .positive{color:#8ce4bb!important}.negative{color:#ff929d!important} @media(max-width:600px){#delta tr{padding:8px!important;margin:6px 0!important} #delta td{padding:3px 6px!important}}
+
+.planner281 {margin-top:16px; overflow-wrap:anywhere;}
+.planner281 .plan-switch {display:flex;gap:6px;margin:12px 0;flex-wrap:wrap;}
+.planner281 .plan-switch button {flex:1;min-width:0;margin:0;padding:10px 6px;font-size:14px;}
+.planner281 button[aria-pressed=true] {background:#235e4b;color:#e5fff2;outline:2px solid #8ce4bb;}
+.planner281 .plan-field {margin:12px 0;}
+.planner281 label {display:block;margin:0 0 5px;}
+.planner281 input,.planner281 select {display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:12px;background:#101827;color:#e5edf8;border:1px solid #52647e;border-radius:9px;font-size:16px;}
+.planner281 small {display:block;color:#aabbd0;font-size:13px;line-height:1.4;}
+.planner281 h3 {margin:18px 0 8px;font-size:16px;}
+.planner281 .plan-balance,.planner281 .plan-results>div {background:#101827;border:1px solid #34445a;border-radius:12px;padding:12px;min-width:0;}
+.planner281 .plan-balance strong,.planner281 .plan-results strong {display:block;font-size:20px;margin-top:5px;}
+.planner281 .plan-balance strong,.planner281 .plan-ok {color:#8ce4bb;}
+.planner281 .plan-warn {color:#fca5a5;}
+.planner281 .plan-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 </style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>Monopoly GO</h1>
-            <small>GO Tracker v2.8</small>
+            <small>GO Tracker v2.8.1</small>
 <section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -614,6 +629,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
  updateZone();window.addEventListener('focus',updateZone);document.addEventListener('visibilitychange',updateZone);
 })();
 </script>
-<script src="events.js?v=280"></script>
+<script src="events.js?v=281"></script>
 </body>
 </html>
