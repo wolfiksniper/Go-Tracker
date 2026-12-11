@@ -160,3 +160,40 @@ function heistModel(board, samples, mirror=false){
 
 // Author contact: independent of Heist consent.
 {const page=document.querySelector('[data-page="settings"]');const contact=el('div',undefined,page);contact.className='author-contact';el('h2','Связь с автором',contact);const link=el('a','Написать в Telegram',contact);link.href='https://t.me/shuher_ap';link.target='_blank';link.rel='noopener noreferrer';}
+
+/* v3.1 — local partner strategy, no assumed sector probabilities. */
+function partnerAdvice(rows, cfg, balance, now=Date.now()) {
+ const rate=Number(cfg.spent)>0&&cfg.earned!==''&&cfg.earned!=null?Number(cfg.earned)/Number(cfg.spent):Number(cfg.rate)||0;
+ const budget=Math.max(0,balance-(Number(cfg.reserve)||0));
+ const urgent=!!cfg.end&&Number.isFinite(Date.parse(cfg.end))&&Date.parse(cfg.end)-now<=6*3600000;
+ const expired=!!cfg.end&&Date.parse(cfg.end)<=now;
+ const mults=[1,2,3,5,10,20,30];
+ const items=rows.map((a,i)=>{const total=Math.max(0,Number(a[3])||0),left=Math.max(0,80000-total),next=Number(a[4])>total?Math.min(80000,Number(a[4]))-total:left;
+ const p=cfg.objects?.[i]||{}, gift=Math.max(0,Number(p.gift)||0), reward=Number(p.dice)||0;
+ const goal=cfg.mode==='finish'?left:next, cost=rate>0?Math.ceil(goal/rate/20)*20:null;
+ const wait=!urgent&&cfg.mode!=='finish'&&Number(a[1])>=40000&&Number(a[2])<40000&&left>0&&goal>2000;
+ const affordable=mults.filter(m=>20*m<=budget), safe=affordable.filter(m=>1000*m<=goal), guaranteed=affordable.find(m=>40*m>=goal);
+ const multiplier=goal>0?(safe.length?safe[safe.length-1]:affordable[0]||null):null;
+ const score=cfg.mode==='reward'&&reward>0?goal/(1+reward):goal;
+ return {i,name:a[0]||`Партнёр ${i+1}`,left,goal,cost,wait,gift,reward,multiplier,guaranteed,score};});
+ const order=items.filter(x=>x.left&&!x.wait).sort((a,b)=>a.score-b.score||a.left-b.left);let remaining=budget;
+ for(const x of order){x.funded=!expired&&x.cost!==null&&x.cost<=remaining;if(x.funded)remaining-=x.cost;}
+ return {items,order,budget,remaining,rate,urgent,expired};
+}
+(()=>{
+ const page=document.querySelector('[data-page="partners"]'),root=el('section');page.append(root);root.className='partner31';el('h2','Советник по партнёрке',root);
+ el('small','Оценка по фактической эффективности. Все четыре объекта относятся к выбранному аккаунту; при смене аккаунта проверьте таблицу прогресса.',root);
+ const account=el('select',undefined,root);account.setAttribute('aria-label','Аккаунт советника');
+ const form=el('div',undefined,root),out=el('div',undefined,root);let idx=0;
+ function config(){if(!Array.isArray(d.partnerStrategy))d.partnerStrategy=[{},{}];return d.partnerStrategy[idx]|| (d.partnerStrategy[idx]={});}
+ function build(){const s=config();form.replaceChildren();const mode=el('select',undefined,form);mode.setAttribute('aria-label','Стратегия');for(const [v,t] of [['balance','Сбалансированная'],['reward','Ближайшие награды'],['finish','Полное закрытие'],['save','Экономия жетонов']])el('option',t,mode).value=v;mode.value=s.mode||'balance';mode.onchange=()=>{s.mode=mode.value;autoSave();render();};
+ function add(parent,obj,k,label,type='number'){const x=field(parent,label,type,obj[k]??'');if(type==='number'){x.min=0;x.step='any';x.inputMode='decimal';}x.oninput=()=>{obj[k]=x.value;autoSave();render();};return x;}
+ add(form,s,'reserve','Резерв жетонов');add(form,s,'end','Окончание события','datetime-local');const detail=el('details',undefined,form);el('summary','Эффективность и GIFT',detail);add(detail,s,'spent','Потрачено жетонов (замер)');add(detail,s,'earned','Получено фактических очков (замер)');add(detail,s,'rate','Или очков за жетон');
+ if(!Array.isArray(s.objects))s.objects=Array.from({length:4},()=>({}));for(let i=0;i<4;i++){const p=s.objects[i]|| (s.objects[i]={});el('h3',d.partners[i][0]||`Партнёр ${i+1}`,detail);add(detail,p,'gift','Входящий GIFT');add(detail,p,'dice','Кубики в ближайшей награде (если известны)');}
+ const wheel=el('details',undefined,form);el('summary','Колесо и множители',wheel);const sel=el('select',undefined,wheel);sel.setAttribute('aria-label','Множитель');for(const m of [1,2,3,5,10,20,30])el('option','×'+m,sel).value=m;const info=el('p','',wheel);function wheelRender(){const m=Number(sel.value);info.textContent=`Цена ${20*m} жетонов. Сектора: ${[200,100,200,80,1000,40,300,80,200,60].map((v,i)=>fmt(v*m)+(i===2?' GIFT':i===8?' FREE':'')).join(' · ')}. FREE: очки + повтор с тем же множителем. GIFT: оставить входящий бонус + ${200*m} или передать эту сумму с надбавкой; собственный прогресс при передаче +0.`;}sel.onchange=wheelRender;wheelRender();render();}
+ function render(){out.replaceChildren();const s=config(),balance=Number(d.accounts[2][idx+1])||0,r=partnerAdvice(d.partners,s,balance);el('p',`Жетоны: ${fmt(balance)} · Доступно: ${fmt(r.budget)} · Эффективность: ${r.rate>0?r.rate.toFixed(2):'не задана'}`,out);if(r.expired){el('p','Событие завершилось по указанному времени. Проверьте дату.',out);return;}if(r.urgent)el('p','До окончания менее 6 часов: ожидание партнёров отключено.',out);if(!r.rate)el('p','Введите замер эффективности, чтобы получить оценку расхода. Пока порядок только по расстоянию до цели.',out);
+ const ordered=[...r.order,...r.items.filter(x=>x.wait||!x.left)];for(const [n,x] of ordered.entries()){const box=el('div',undefined,out);box.className='partner31card';el('h3',`${x.name} — ${!x.left?'Завершено':x.wait?'Подождать партнёра':x.cost!==null&&!x.funded?'Отложить: бюджет':n===0?(x.goal===x.left?'Закрыть первым':'Забрать награду'):(x.goal===x.left?'Затем закрыть':'Затем забрать награду')}`,box);if(!x.left)continue;el('p',`До цели: ${fmt(x.goal)} · До финала: ${fmt(x.left)} · Расход ≈ ${x.cost===null?'—':fmt(x.cost)} жетонов`,box);if(x.wait)el('small','Ваш вклад уже ≥ 40 000. Ожидание — эвристика, не гарантия активности.',box);else if(x.multiplier)el('p',`Осторожный множитель ×${x.multiplier} (цена ${20*x.multiplier}); ориентир на ограничение перелёта, не на вероятность выигрыша.`,box);if(x.gift)el('p',`Входящий GIFT ${fmt(x.gift)}. При выпадении и сохранении: ${fmt(x.gift+200*(x.multiplier||1))} очков при ×${x.multiplier||1}. Передача: +0 к вашему прогрессу.`,box);if(x.reward)el('small',`Указанная награда: ${fmt(x.reward)} кубиков`,box);}
+ if(r.rate)el('p',`Плановый расход ≈ ${fmt(r.budget-r.remaining)} · Остаток жетонов ≈ ${fmt(balance-r.budget+r.remaining)}. Пересчитайте после каждой награды.`,out);el('small','Неизвестные награды и будущие GIFT не включены в бюджет. Вероятности секторов неизвестны.',out);}
+ function refreshAccounts(){const count=d.twinEnabled?2:1;idx=Math.min(idx,count-1);const names=Array.from({length:count},(_,i)=>d.names[i]||`Аккаунт ${i+1}`);if(account.options.length!==count||names.some((n,i)=>account.options[i]?.text!==n)){account.replaceChildren();names.forEach((n,i)=>el('option',n,account).value=i);account.value=idx;build();}else render();}
+ account.onchange=()=>{idx=Number(account.value);build();};refreshAccounts();document.addEventListener('input',e=>{if(!root.contains(e.target))refreshAccounts();});document.addEventListener('change',e=>{if(!root.contains(e.target))refreshAccounts();});setInterval(()=>{if(!page.hidden)refreshAccounts();},15000);
+})();
