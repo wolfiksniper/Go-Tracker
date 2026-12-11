@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.0.3 — статистика</title>
+    <title>GO Tracker v3.0.4 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -122,13 +122,14 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 
 .seg281{display:flex;gap:6px;margin:10px 0}.seg281 button{flex:1;min-width:0;min-height:44px;background:#26374b;padding:8px 4px;overflow-wrap:anywhere}.seg281 button[aria-pressed=true]{background:#28594b;color:#a6f2d0}.plan281 label{display:block;margin:10px 0}.plan281 input,.plan281 select{display:block;width:100%;box-sizing:border-box;min-height:44px;background:#101827;color:inherit;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px}.plan281 h3{margin:18px 0 6px}.plan281 p{margin:8px 0}.plan281 .step281{padding:12px;background:#101827;border-radius:10px;margin:10px 0}.plan281 small{display:block;color:#aabbd0}.plan281 .result281{border-top:1px solid #52647e;padding-top:10px}.plan281 [hidden]{display:none!important}
 @media(max-width:600px){#delta tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#delta td:first-child{grid-column:1/-1}#delta td:first-child:before{display:none}#delta td:not(:first-child):before{font-size:10px}#delta td{font-size:14px}#delta td:nth-child(2):before{content:'Начало'}#delta td:nth-child(3):before{content:'Сейчас'}#delta td:nth-child(4):before{content:'Изменение'}}
+.heist-consent{margin:10px 0;min-height:44px;cursor:pointer}.author-contact{border-top:1px solid #34445a;margin-top:20px;padding-top:16px}.author-contact a{display:block;text-align:center;background:#229ed9;color:#fff;text-decoration:none;border-radius:8px;padding:12px;min-height:20px;font-weight:600}.author-contact a:focus-visible{outline:2px solid #8ce4bb;outline-offset:3px}
 </style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>Monopoly GO</h1>
-            <small>GO Tracker v3.0.3</small>
+            <small>GO Tracker v3.0.4</small>
 <section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -622,6 +623,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
  updateZone();window.addEventListener('focus',updateZone);document.addEventListener('visibilitychange',updateZone);
 })();
 </script>
-<script src="events.js?v=303"></script>
+<script src="events.js?v=304"></script>
 </body>
 </html>
