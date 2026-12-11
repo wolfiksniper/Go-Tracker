@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v2.6 — статистика</title>
+    <title>GO Tracker v2.8.1 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -118,13 +118,17 @@
 #manualImport label,.event-panel label{display:block;margin:8px 0} #manualImport input:not([type=checkbox]),.event-panel input,#manualImport textarea,#manualImport select,.event-panel select{display:block;width:100%;max-width:100%;font-size:16px;min-height:44px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;padding:8px} #manualImport input[type=checkbox]{width:auto;margin-left:12px} .event-panel{border-top:1px solid #52647e;padding:12px 0} button{margin:3px 0} details{margin:12px 0}
 #eventTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0} #eventTabs button{min-width:0;padding:10px 2px;font-size:12px;min-height:44px} #eventTabs button[aria-pressed=true]{background:#246b50;color:white;outline:2px solid #65d6a5} .event-picker{display:block;width:100%;min-height:44px;font-size:16px;background:#101827;color:white;border:1px solid #52647e;border-radius:6px;margin:6px 0 12px} .event-dates,#eventZone{font-size:13px;overflow-wrap:anywhere} 
 body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#101827;border-top:1px solid #34445a;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));} #bottomNav button{background:transparent;color:#aabbd0;font-size:11px;padding:4px 0;margin:0;min-width:0;min-height:54px;} #bottomNav button span{display:block;font-size:23px;line-height:26px;} #bottomNav button[aria-pressed=true]{color:#8ce4bb;background:#223c36;} #bottomNav button:focus-visible{outline:2px solid #8ce4bb;} summary{cursor:pointer;padding:10px 0;color:#8ce4bb;} #importSettings button{margin-right:5px;} #eventCards>section{padding:10px;} @media(min-width:950px){#bottomNav{padding-left:calc((100% - 950px)/2);padding-right:calc((100% - 950px)/2);}}
+#historyPanel{border-top:1px solid #34445a;margin-top:18px;padding-top:16px} #historyPanel select{background:#101827;color:inherit;border:1px solid #52647e;border-radius:6px;padding:8px;min-height:44px;font:inherit;width:100%} #historyPanel label{display:block;margin:8px 0} #historyChart{width:100%;height:auto;display:block} #historyRows{overflow:auto;max-height:350px} #historyPanel td,#historyPanel th{white-space:nowrap;font-size:13px} #historySummary{white-space:pre-line} #periodButtons{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0} #periodButtons button{flex:1;padding:8px 4px;font-size:13px;background:#26374b} #periodButtons button[aria-pressed=true]{background:#28594b;color:#a6f2d0} #historyPanel label[hidden]{display:none} #delta td:last-child{font-weight:bold} .positive{color:#8ce4bb!important}.negative{color:#ff929d!important} @media(max-width:600px){#delta tr{padding:8px!important;margin:6px 0!important} #delta td{padding:3px 6px!important}}
+
+.seg281{display:flex;gap:6px;margin:10px 0}.seg281 button{flex:1;min-width:0;min-height:44px;background:#26374b;padding:8px 4px;overflow-wrap:anywhere}.seg281 button[aria-pressed=true]{background:#28594b;color:#a6f2d0}.plan281 label{display:block;margin:10px 0}.plan281 input,.plan281 select{display:block;width:100%;box-sizing:border-box;min-height:44px;background:#101827;color:inherit;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px}.plan281 h3{margin:18px 0 6px}.plan281 p{margin:8px 0}.plan281 .step281{padding:12px;background:#101827;border-radius:10px;margin:10px 0}.plan281 small{display:block;color:#aabbd0}.plan281 .result281{border-top:1px solid #52647e;padding-top:10px}.plan281 [hidden]{display:none!important}
+@media(max-width:600px){#delta tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#delta td:first-child{grid-column:1/-1}#delta td:first-child:before{display:none}#delta td:not(:first-child):before{font-size:10px}#delta td{font-size:14px}#delta td:nth-child(2):before{content:'Начало'}#delta td:nth-child(3):before{content:'Сейчас'}#delta td:nth-child(4):before{content:'Изменение'}}
 </style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>Monopoly GO</h1>
-            <small>GO Tracker v2.6</small>
+            <small>GO Tracker v2.8.1</small>
 <section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -188,10 +192,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
                 </table></details>
             </section>
             <section data-page="daily" hidden>
-                <h2>Динамика за день</h2>
-<div id="analytics"><h3>История ресурсов</h3><small>Последние введённые балансы за каждый местный день. Не данные из игры.</small><p><label>Показатель <select id="histMetric"><option value="1">Кубики</option><option value="2">Жетоны</option><option value="0">Net Worth</option></select></label> <label>Период <select id="histPeriod"><option value="7">7 дней</option><option value="30">30 дней</option><option value="all">Всё время</option></select></label></p><div id="histSummary"></div><svg id="histChart" viewBox="0 0 340 190" width="100%" role="img" aria-label="График истории ресурсов"></svg><p><small>● Аккаунт 1 · <span style="color:#75b9ff">● Аккаунт 2</span></small></p><button id="histExport" type="button">Экспорт истории CSV</button><details><summary>История и исправления</summary><div id="histRows"></div></details><p><small id="histStatus"></small></p></div>
+                <h2>Динамика за день</h2><div id="dailyAccounts" class="seg281"></div>
                 <p>
-                    <button onclick="newDay()">Начать новый день</button>
+                    <button onclick="newDay()">Сбросить дневной отсчёт</button>
                 </p>
                 <p>
                     <small id="baselineDate">
@@ -205,6 +208,11 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
                         <th>Изменение</th>
                     </tr>
                 </table>
+                <div id="historyPanel"><h2>История ресурсов</h2><small>Снимки сохраняются на этом устройстве. Пропущенные дни не заполняются автоматически.</small>
+                <div id="periodButtons" role="group" aria-label="Период"></div><label hidden>Период<select id="historyPeriod"><option value="1" selected>Сегодня</option><option value="7">7 дней</option><option value="30">30 дней</option><option value="0">Всё время</option></select></label>
+                <div id="metricButtons" class="seg281"></div><label hidden>Показатель<select id="historyMetric"><option value="0">Кубики</option><option value="2">Жетоны</option><option value="4">Капитал</option></select></label>
+                <p id="historySummary"></p><svg id="historyChart" viewBox="0 0 320 115" role="img" aria-label="График остатков ресурсов"></svg>
+                <small id="historyLegend"></small><details><summary>История по дням</summary><div id="historyRows"></div></details><button type="button" onclick="exportHistory()">Экспорт истории CSV</button></div>
             </section>
             <section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
             <p>
@@ -241,6 +249,55 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             d = createEmptyState();
         }
 
+        // История хранится внутри прежнего объекта сохранения.
+        function localDay(t=new Date()) {return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;}
+        let dailyAccount=0;
+        function validHistory(h){return Array.isArray(h)?h.filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.day)&&Array.isArray(r.first)&&Array.isArray(r.last)&&[r.first,r.last].every(a=>a.length===6&&a.every(v=>Number.isFinite(v)&&v>=0))).slice(-3650):[];}
+        function captureHistory(now=new Date()){
+            const day=localDay(now), values=currentValues(), resources=values.slice(0,6);
+            d.history=validHistory(d.history);
+            if(d.historyDay!==day){
+                if(d.historyDay||!d.baselineDate){d.baseline=values.slice();d.baselineDate=now.toLocaleString('ru-RU');}
+                d.historyDay=day;
+            }
+            if(d.blankFields&&!resources.some(Boolean)&&!d.history.length)return;
+            let r=d.history.find(x=>x.day===day);
+            if(!r){r={day,first:resources.slice(),last:resources.slice()};d.history.push(r);}
+            // Preserve old daily records; use the existing daily baseline for today's displayed delta.
+            if(!Array.isArray(r.samples))r.samples=[];
+            r.samples=r.samples.filter(x=>x&&Number.isFinite(Date.parse(x.at))&&Array.isArray(x.values)&&x.values.length===6&&x.values.every(v=>Number.isFinite(v)&&v>=0)).slice(-500);
+            const prev=r.samples[r.samples.length-1];
+            if(!prev||resources.some((v,i)=>v!==prev.values[i]))r.samples.push({at:now.toISOString(),values:resources.slice()});
+            r.samples=r.samples.slice(-500);r.last=resources.slice();r.at=now.toISOString();
+            d.history.sort((a,b)=>a.day.localeCompare(b.day));d.history=d.history.slice(-3650);
+        }
+        function displayDate(day){return day.split('-').reverse().join('.');}
+        function periodStart(rows,today){return today?d.baseline.slice(0,6):rows[0].first;}
+        function historySelection(){const n=Number(document.getElementById('historyPeriod').value), cutoff=new Date();cutoff.setDate(cutoff.getDate()-Math.max(0,n-1));return validHistory(d.history).filter(r=>!n||(r.day>=localDay(cutoff)&&r.day<=localDay()));}
+        function renderHistory(){
+            const svg=document.getElementById('historyChart'), rows=historySelection(), m=Number(document.getElementById('historyMetric').value), count=d.twinEnabled?2:1, names=[0,1].map(i=>d.names[i]||`Аккаунт ${i+1}`), colors=['#8ce4bb','#78a9ff'];
+            svg.replaceChildren();svg.style.display="none";const summary=document.getElementById('historySummary'), legend=document.getElementById('historyLegend'), table=document.createElement('table');
+            legend.textContent=names.slice(0,count).map((n,i)=>`${i?'Синий':'Зелёный'} — ${n}`).join(' • ');
+            const tr=table.insertRow();['Дата',...names.slice(0,count)].forEach(n=>{const th=document.createElement('th');th.textContent=n;tr.append(th);});
+            for(const r of rows.slice().reverse()){const tr=table.insertRow();[displayDate(r.day),...r.last.slice(m,m+count).map(v=>fmt(v))].forEach(v=>tr.insertCell().textContent=v);}
+            document.getElementById('historyRows').replaceChildren(table);
+            if(!rows.length){summary.textContent='Нет наблюдений за период.';return;}
+            const today=document.getElementById('historyPeriod').value==='1', base=periodStart(rows,today);
+            summary.replaceChildren();
+            names.slice(0,count).forEach((n,i)=>{const b=rows.at(-1).last[m+i],delta=b-base[m+i],line=document.createElement('div'),change=document.createElement('span');line.textContent=`${n}: ${fmt(b)} `;change.textContent=`(${delta>0?'+':''}${fmt(delta)})`;change.className=delta>0?'positive':delta<0?'negative':'';line.append(change);summary.append(line);});
+            let points=today?[{label:'Начало',values:base},...(rows.at(-1).samples||[]).filter(p=>p&&Array.isArray(p.values)&&p.values.length===6&&p.values.every(Number.isFinite)).map(p=>({label:new Date(p.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),values:p.values})),{label:'Сейчас',values:rows.at(-1).last}]:rows.map(r=>({label:displayDate(r.day),values:r.last}));
+            // Today shows the current manual/automatic period only; earlier samples remain saved.
+            if(today){const stamp=d.baselineDate.match(/^(\d{2})\.(\d{2})\.(\d{4}),?\s+(\d{2}):(\d{2}):(\d{2})/);if(stamp){const [,dd,mm,yy,h,min,sec]=stamp,cut=new Date(+yy,+mm-1,+dd,+h,+min,+sec).getTime();points=[{label:'Начало',values:base},...(rows.at(-1).samples||[]).filter(p=>Date.parse(p.at)>=cut&&Array.isArray(p.values)&&p.values.length===6&&p.values.every(Number.isFinite)).map(p=>({label:'',values:p.values})),{label:'Сейчас',values:rows.at(-1).last}];}}
+            if(points.length<2){summary.append(document.createTextNode(" • Пока только один дневной снимок."));return;} svg.style.display="block";
+            const vals=points.flatMap(r=>r.values.slice(m,m+count)),lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||1;
+            const x=i=>points.length===1?178:48+260*i/(points.length-1),y=v=>hi===lo?48:85-65*(v-lo)/range;
+            function draw(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);}
+            for(const v of [...new Set([lo,hi])]){draw('line',{x1:48,x2:308,y1:y(v),y2:y(v),stroke:'#52647e'});draw('text',{x:44,y:y(v)+4,'text-anchor':'end',fill:'#aabbd0','font-size':9},new Intl.NumberFormat('ru',{notation:'compact'}).format(v));}
+            for(let i=0;i<count;i++){draw('polyline',{points:points.map((r,j)=>`${x(j)},${y(r.values[m+i])}`).join(' '),fill:'none',stroke:colors[i],'stroke-width':2,'stroke-dasharray':'4 3'});points.forEach((r,j)=>draw('circle',{cx:x(j),cy:y(r.values[m+i]),r:2.5,fill:colors[i]}));}
+            draw('text',{x:48,y:105,fill:'#aabbd0','font-size':10},points[0].label);if(points.length>1)draw('text',{x:308,y:105,'text-anchor':'end',fill:'#aabbd0','font-size':10},points.at(-1).label);
+
+        }
+        function exportHistory(){const lines=['Дата;Кубики 1;Кубики 2;Жетоны 1;Жетоны 2;Net Worth 1;Net Worth 2;Первый снимок кубики 1;Первый снимок кубики 2;Первый снимок жетоны 1;Первый снимок жетоны 2;Первый снимок Net Worth 1;Первый снимок Net Worth 2',...validHistory(d.history).map(r=>[r.day,...r.last,...r.first].join(';'))];const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='go-tracker-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
         // Вспомогательные функции таблиц
         const fmt = n => n.toLocaleString('ru-RU');
         function row(id) {
@@ -266,11 +323,13 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             e.value = typeof a[i] === 'number' && d.blankFields && a[i] === 0 ? '' : a[i];
             e.oninput = () => {
 
-                if (window.trackerHistory) window.trackerHistory.rollover();
+                if(d.historyDay!==localDay())captureHistory();
                 a[i] = e.type === 'number' ? Math.max(0, Number(e.value)) : e.value;
+                const today=d.history?.find(r=>r.day===localDay());if(today)today.last=currentValues().slice(0,6);
                 calc();
                 autoSave();
             };
+            e.addEventListener("change",()=>{captureHistory();calc();autoSave();});
             c.append(e);
         }
 
@@ -286,6 +345,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 
             if (!confirm("Обнулить дневную динамику? Текущие показатели и прогресс сохранятся."))
                 return;
+            captureHistory();
             d.baseline = currentValues();
             d.baselineDate = new Date().toLocaleString("ru-RU");
             calc();
@@ -308,6 +368,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 
                 d.names[i] = e.value;
                 syncNames();
+                captureHistory();
                 calc();
                 autoSave();
             };
@@ -437,10 +498,12 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
                 'Партнёрство', 'Основное событие', 'Основное событие', 'Турнир', 'Турнир'
             ];
             const twinIndices = [1, 3, 5, 8, 10];
+            const selected=d.twinEnabled?dailyAccount:0;
+            const controls=document.getElementById("dailyAccounts");controls.replaceChildren();for(let j=0;j<(d.twinEnabled?2:1);j++){const b=document.createElement("button");b.textContent=accountName(j)||`Аккаунт ${j+1}`;b.setAttribute("aria-pressed",String(j===selected));b.onclick=()=>{dailyAccount=j;calc();};controls.append(b);}
             const values = currentValues();
             for (const [i, label] of labels.entries()) {
                 const isTwin = twinIndices.includes(i);
-                if (isTwin && !d.twinEnabled) continue;
+                if (i!==6 && Number(isTwin)!==selected) continue;
                 const name = i === 6 ? '' : accountName(isTwin ? 1 : 0);
                 const b = d.baseline[i];
                 const v = values[i];
@@ -449,9 +512,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 
                 let r = row('delta');
 
-                [n, fmt(b), fmt(v), (v > b ? '+' : '') + fmt(v - b)].forEach(x => cell(r, x));
+                [label, fmt(b), fmt(v), (v > b ? '+' : '') + fmt(v - b)].forEach(x => cell(r, x));r.lastElementChild.className=v>b?'positive':v<b?'negative':'';
 
             }
+            renderHistory();
         }
 
         // Очистка и локальное сохранение
@@ -462,7 +526,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             const cleared = createEmptyState(d.twinEnabled);
             const old = d;
             d = cleared;
-            if (window.trackerHistory) window.trackerHistory.suspend = true;
             if (persist()) {
 
                 location.reload();
@@ -471,7 +534,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             else {
 
                 d = old;
-                if (window.trackerHistory) window.trackerHistory.suspend = false;
 
                 alert("Браузер не разрешил сохранение. Поля будут очищены только в текущем сеансе.");
 
@@ -492,7 +554,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             }
         }
         function persist() {
-            if (window.trackerHistory) window.trackerHistory.capture();
 
             try {
 
@@ -534,8 +595,15 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             });
         }
         // Первичная отрисовка
+        captureHistory();
         applyTwin();
         labelCells();
+        persist();
+        const periodSelect=document.getElementById('historyPeriod');for(const opt of periodSelect.options){const b=document.createElement('button');b.type='button';b.textContent=opt.textContent;b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{periodSelect.value=opt.value;for(const x of document.getElementById('periodButtons').children)x.setAttribute('aria-pressed',String(x===b));renderHistory();};document.getElementById('periodButtons').append(b);}
+        const ms=document.getElementById('historyMetric');for(const opt of ms.options){const b=document.createElement('button');b.textContent=opt.textContent;b.setAttribute('aria-pressed',String(opt.selected));b.onclick=()=>{ms.value=opt.value;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(x===b));renderHistory();};document.getElementById('metricButtons').append(b);}
+        for(const id of ['historyPeriod','historyMetric'])document.getElementById(id).addEventListener('change',renderHistory);
+        function refreshDay(){if(d.historyDay!==localDay()){captureHistory();calc();persist();}}
+        window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});setInterval(refreshDay,30000);
     </script>
 <script>
 (function(){
@@ -554,7 +622,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
  updateZone();window.addEventListener('focus',updateZone);document.addEventListener('visibilitychange',updateZone);
 })();
 </script>
-<script src="events.js?v=26"></script>
-<script src="history.js?v=26"></script>
+<script src="events.js?v=281"></script>
 </body>
 </html>
