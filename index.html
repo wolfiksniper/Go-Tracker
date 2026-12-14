@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.1 — статистика</title>
+    <title>GO Tracker v3.2 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -123,14 +123,31 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 .seg281{display:flex;gap:6px;margin:10px 0}.seg281 button{flex:1;min-width:0;min-height:44px;background:#26374b;padding:8px 4px;overflow-wrap:anywhere}.seg281 button[aria-pressed=true]{background:#28594b;color:#a6f2d0}.plan281 label{display:block;margin:10px 0}.plan281 input,.plan281 select{display:block;width:100%;box-sizing:border-box;min-height:44px;background:#101827;color:inherit;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px}.plan281 h3{margin:18px 0 6px}.plan281 p{margin:8px 0}.plan281 .step281{padding:12px;background:#101827;border-radius:10px;margin:10px 0}.plan281 small{display:block;color:#aabbd0}.plan281 .result281{border-top:1px solid #52647e;padding-top:10px}.plan281 [hidden]{display:none!important}
 @media(max-width:600px){#delta tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#delta td:first-child{grid-column:1/-1}#delta td:first-child:before{display:none}#delta td:not(:first-child):before{font-size:10px}#delta td{font-size:14px}#delta td:nth-child(2):before{content:'Начало'}#delta td:nth-child(3):before{content:'Сейчас'}#delta td:nth-child(4):before{content:'Изменение'}}
 .heist-consent{margin:10px 0;min-height:44px;cursor:pointer}.author-contact{border-top:1px solid #34445a;margin-top:20px;padding-top:16px}.author-contact a{display:block;text-align:center;background:#229ed9;color:#fff;text-decoration:none;border-radius:8px;padding:12px;min-height:20px;font-weight:600}.author-contact a:focus-visible{outline:2px solid #8ce4bb;outline-offset:3px}
-.partner31{margin-top:16px}.partner31card{background:#192535;border:1px solid #34445a;border-radius:12px;padding:12px;margin:8px 0}.partner31 label{display:block;margin:8px 0}.partner31 input,.partner31 select{max-width:100%;box-sizing:border-box}.partner31 h3{color:#8ce4bb}</style>
+/* Compact partner advisor; keep iOS inputs at 16px to prevent focus zoom. */
+.partner31{margin-top:12px;font-size:14px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.partner31 h2{font-size:17px;margin:0 0 8px}
+.partner31 h3{font-size:15px;line-height:1.3;color:#8ce4bb;margin:0 0 6px}
+.partner31 p{font-size:14px;margin:7px 0;line-height:1.4}
+.partner31 small{display:block;font-size:12px;line-height:1.4;margin:4px 0 8px}
+.partner31card{background:#192535;border:1px solid #34445a;border-radius:10px;padding:10px;margin:7px 0;min-width:0}
+.partner31 label{display:block;font-size:13px;margin:6px 0;min-width:0}
+.partner31 input,.partner31 select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px;font:16px system-ui;background:#101827;color:#e5edf8;border:1px solid #52647e;border-radius:7px;padding:7px 9px;margin:4px 0 8px}
+.partner31 input[type=datetime-local]{width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
+.partner31 input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.partner31 select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23aabbd0' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.partner31 details{margin:8px 0;padding:0;min-width:0}
+.partner31 summary{font-size:14px;line-height:1.4;padding:8px 0;cursor:pointer;color:#8ce4bb}
+.partner31 details h3{margin-top:10px}
+
+body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font-size:17px} section{background:#1a2636;margin:10px 0;padding:12px;border-color:#344456} #bottomNav{grid-template-columns:repeat(4,minmax(0,1fr));background:#101722} #bottomNav button[aria-pressed=true]{background:#203b3a;color:#69d6ae} #statsPicker,#gamesPicker{margin-top:12px} #statsPicker select,#gamesPicker select,#eventTabs select{display:block;width:100%;box-sizing:border-box;background:#1a2636;color:#e5edf8;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px} .bbgrid{display:grid;gap:3px;margin:8px 0}.bbgrid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #52647e;border-radius:4px;font-size:16px}.bbtools{display:flex;flex-wrap:wrap;gap:5px}.bbtools button{flex:1}.bbpieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bbgrid button[data-preview=true]{outline:2px solid #69d6ae;outline-offset:-2px}.bbgrid button[data-clear=true]{box-shadow:inset 0 0 0 2px #fff}.bbfields{display:flex;gap:8px}.bbfields label{flex:1;min-width:0}.bbfields input{width:100%;box-sizing:border-box;font-size:16px}
+</style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
-            <h1>Monopoly GO</h1>
-            <small>GO Tracker v3.1</small>
-<section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
+            <h1>GO Tracker</h1>
+            <small>GO Tracker v3.2</small>
+<div id="statsPicker" hidden><label>Статистика<select id="statsSelect"><option value="home">Обзор аккаунтов</option><option value="daily">Динамика ресурсов</option><option value="events">События и турниры</option><option value="planner">Планировщик ресурсов</option></select></label></div><div id="gamesPicker" hidden><label>Мини-игры<select id="gamesSelect"><option value="blocks">Blocks Boutique</option><option value="heist">Heist Analyzer</option></select></label></div><section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
                 <p>
@@ -215,7 +232,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
                 <p id="historySummary"></p><svg id="historyChart" viewBox="0 0 320 115" role="img" aria-label="График остатков ресурсов"></svg>
                 <small id="historyLegend"></small><details><summary>История по дням</summary><div id="historyRows"></div></details><button type="button" onclick="exportHistory()">Экспорт истории CSV</button></div>
             </section>
-            <section data-page="heist" id="heistPage" hidden></section><section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
+            <section data-page="planner" id="plannerPage" hidden></section><section data-page="blocks" id="blocksPage" hidden></section><section data-page="heist" id="heistPage" hidden></section><section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
             <p>
                 <small>Имена аккаунтов и всех партнёров редактируются. Удаление твинка скрывает его статистику, но сохраняет данные и партнёрский объект. Повторное добавление восстанавливает его показатели. Поля редактируются. Сохранение работает локально в браузере. Балансы не синхронизируются с игрой. Количество уровней, награды и пороги этапов редактируются вручную.</small>
             </p>
@@ -223,7 +240,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
             <p><small>Установка: откройте сайт в Safari → Поделиться → На экран «Домой».</small></p>
         </section>
         </main>
-<nav id="bottomNav" aria-label="Разделы приложения"><button type="button" data-target="home" aria-pressed="true"><span aria-hidden="true">⌂</span>Главная</button><button type="button" data-target="events" aria-pressed="false"><span aria-hidden="true">★</span>События</button><button type="button" data-target="partners" aria-pressed="false"><span aria-hidden="true">♧</span>Партнёры</button><button type="button" data-target="daily" aria-pressed="false"><span aria-hidden="true">▥</span>Динамика</button><button type="button" data-target="heist" aria-pressed="false"><span aria-hidden="true">♢</span>Heist</button><button type="button" data-target="settings" aria-pressed="false"><span aria-hidden="true">⚙</span>Настройки</button></nav>
+<nav id="bottomNav" aria-label="Разделы приложения"><button type="button" data-target="stats" aria-pressed="false"><span aria-hidden="true">▥</span>Статистика</button><button type="button" data-target="partners" aria-pressed="false"><span aria-hidden="true">♧</span>Партнёры</button><button type="button" data-target="games" aria-pressed="false"><span aria-hidden="true">◇</span>Мини-игры</button><button type="button" data-target="settings" aria-pressed="false"><span aria-hidden="true">⚙</span>Настройки</button></nav>
     <!-- Логика приложения -->
     <script>
 
@@ -615,14 +632,16 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
  const zoneCopy=document.createElement('p');zoneCopy.id='settingsZone';settings.append(zoneCopy);
  const nav=document.getElementById('bottomNav'), pages=[...document.querySelectorAll('[data-page]')];
  const buttons=[...nav.querySelectorAll('button')];
- function openPage(key,scroll=true){if(!buttons.some(b=>b.dataset.target===key))key='home';for(const page of pages)page.hidden=page.dataset.page!==key;for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.target===key));try{localStorage.setItem('go_tracker_nav_v23',key);}catch{}if(scroll)window.scrollTo(0,0);}
- for(const b of buttons)b.addEventListener('click',()=>openPage(b.dataset.target));
- let saved='home';try{saved=localStorage.getItem('go_tracker_nav_v23')||'home';}catch{}openPage(saved,false);
+ const ss=document.getElementById('statsSelect'),gs=document.getElementById('gamesSelect');
+ const read=(k,f)=>{try{return localStorage.getItem(k)||f}catch{return f}};const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ ss.value=read('go_tracker_stats_v32','home');if(!ss.value)ss.value='home';gs.value=read('go_tracker_games_v32','blocks');if(!gs.value)gs.value='blocks';
+ function openPage(key,scroll=true){if(['home','daily','events','planner'].includes(key)){ss.value=key;key='stats'}if(['heist','blocks'].includes(key)){gs.value=key;key='games'}if(!buttons.some(b=>b.dataset.target===key))key='stats';const sub=key==='stats'?ss.value:key==='games'?gs.value:key;for(const page of pages)page.hidden=page.dataset.page!==sub;document.getElementById('statsPicker').hidden=key!=='stats';document.getElementById('gamesPicker').hidden=key!=='games';for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.target===key));put('go_tracker_nav_v23',key);put('go_tracker_stats_v32',ss.value);put('go_tracker_games_v32',gs.value);if(scroll)window.scrollTo(0,0);}
+ for(const b of buttons)b.addEventListener('click',()=>openPage(b.dataset.target));ss.onchange=()=>openPage('stats',false);gs.onchange=()=>openPage('games',false);openPage(read('go_tracker_nav_v23','stats'),false);
  window.openTrackerPage=openPage;
  const updateZone=()=>zoneCopy.textContent='Часовой пояс устройства: '+Intl.DateTimeFormat().resolvedOptions().timeZone;
  updateZone();window.addEventListener('focus',updateZone);document.addEventListener('visibilitychange',updateZone);
 })();
 </script>
-<script src="events.js?v=310"></script>
+<script src="events.js?v=320"></script>
 </body>
 </html>
