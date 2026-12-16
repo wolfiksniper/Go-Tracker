@@ -39,7 +39,7 @@ jobs:
       - name: Stage public files only
         run: |
           mkdir -p public
-          cp index.html events.js events.json sw.js manifest.webmanifest icon-*.png public/
+          cp index.html events.js events.json race.js history.js sw.js manifest.webmanifest icon-*.png public/
           if [ -f source-status.json ]; then cp source-status.json public/; cat source-status.json >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
