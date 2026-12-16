@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.2 — статистика</title>
+    <title>GO Tracker v3.3 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -139,14 +139,14 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 .partner31 summary{font-size:14px;line-height:1.4;padding:8px 0;cursor:pointer;color:#8ce4bb}
 .partner31 details h3{margin-top:10px}
 
-body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font-size:17px} section{background:#1a2636;margin:10px 0;padding:12px;border-color:#344456} #bottomNav{grid-template-columns:repeat(4,minmax(0,1fr));background:#101722} #bottomNav button[aria-pressed=true]{background:#203b3a;color:#69d6ae} #statsPicker,#gamesPicker{margin-top:12px} #statsPicker select,#gamesPicker select,#eventTabs select{display:block;width:100%;box-sizing:border-box;background:#1a2636;color:#e5edf8;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px} .bbgrid{display:grid;gap:3px;margin:8px 0}.bbgrid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #52647e;border-radius:4px;font-size:16px}.bbtools{display:flex;flex-wrap:wrap;gap:5px}.bbtools button{flex:1}.bbpieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bbgrid button[data-preview=true]{outline:2px solid #69d6ae;outline-offset:-2px}.bbgrid button[data-clear=true]{box-shadow:inset 0 0 0 2px #fff}.bbfields{display:flex;gap:8px}.bbfields label{flex:1;min-width:0}.bbfields input{width:100%;box-sizing:border-box;font-size:16px}
+body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font-size:17px} section{background:#1a2636;margin:10px 0;padding:12px;border-color:#344456} #bottomNav{grid-template-columns:repeat(5,minmax(0,1fr));background:#101722} #bottomNav button[aria-pressed=true]{background:#203b3a;color:#69d6ae} #statsPicker,#gamesPicker{margin-top:12px} #statsPicker select,#gamesPicker select,#eventTabs select{display:block;width:100%;box-sizing:border-box;background:#1a2636;color:#e5edf8;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px} .bbgrid{display:grid;gap:3px;margin:8px 0}.bbgrid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #52647e;border-radius:4px;font-size:16px}.bbtools{display:flex;flex-wrap:wrap;gap:5px}.bbtools button{flex:1}.bbpieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bbgrid button[data-preview=true]{outline:2px solid #69d6ae;outline-offset:-2px}.bbgrid button[data-clear=true]{box-shadow:inset 0 0 0 2px #fff}.bbfields{display:flex;gap:8px}.bbfields label{flex:1;min-width:0}.bbfields input{width:100%;box-sizing:border-box;font-size:16px}
 </style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>GO Tracker</h1>
-            <small>GO Tracker v3.2</small>
+            <small>GO Tracker v3.3</small>
 <div id="statsPicker" hidden><label>Статистика<select id="statsSelect"><option value="home">Обзор аккаунтов</option><option value="daily">Динамика ресурсов</option><option value="events">События и турниры</option><option value="planner">Планировщик ресурсов</option></select></label></div><div id="gamesPicker" hidden><label>Мини-игры<select id="gamesSelect"><option value="blocks">Blocks Boutique</option><option value="heist">Heist Analyzer</option></select></label></div><section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -232,7 +232,7 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
                 <p id="historySummary"></p><svg id="historyChart" viewBox="0 0 320 115" role="img" aria-label="График остатков ресурсов"></svg>
                 <small id="historyLegend"></small><details><summary>История по дням</summary><div id="historyRows"></div></details><button type="button" onclick="exportHistory()">Экспорт истории CSV</button></div>
             </section>
-            <section data-page="planner" id="plannerPage" hidden></section><section data-page="blocks" id="blocksPage" hidden></section><section data-page="heist" id="heistPage" hidden></section><section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
+            <section data-page="race" id="racePage" hidden></section><section data-page="planner" id="plannerPage" hidden></section><section data-page="blocks" id="blocksPage" hidden></section><section data-page="heist" id="heistPage" hidden></section><section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
             <p>
                 <small>Имена аккаунтов и всех партнёров редактируются. Удаление твинка скрывает его статистику, но сохраняет данные и партнёрский объект. Повторное добавление восстанавливает его показатели. Поля редактируются. Сохранение работает локально в браузере. Балансы не синхронизируются с игрой. Количество уровней, награды и пороги этапов редактируются вручную.</small>
             </p>
@@ -240,7 +240,7 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
             <p><small>Установка: откройте сайт в Safari → Поделиться → На экран «Домой».</small></p>
         </section>
         </main>
-<nav id="bottomNav" aria-label="Разделы приложения"><button type="button" data-target="stats" aria-pressed="false"><span aria-hidden="true">▥</span>Статистика</button><button type="button" data-target="partners" aria-pressed="false"><span aria-hidden="true">♧</span>Партнёры</button><button type="button" data-target="games" aria-pressed="false"><span aria-hidden="true">◇</span>Мини-игры</button><button type="button" data-target="settings" aria-pressed="false"><span aria-hidden="true">⚙</span>Настройки</button></nav>
+<nav id="bottomNav" aria-label="Разделы приложения"><button type="button" data-target="stats" aria-pressed="false"><span aria-hidden="true">▥</span>Статистика</button><button type="button" data-target="partners" aria-pressed="false"><span aria-hidden="true">♧</span>Партнёры</button><button type="button" data-target="race" aria-pressed="false"><span aria-hidden="true">⚑</span>Гонка</button><button type="button" data-target="games" aria-pressed="false"><span aria-hidden="true">◇</span>Мини-игры</button><button type="button" data-target="settings" aria-pressed="false"><span aria-hidden="true">⚙</span>Настройки</button></nav>
     <!-- Логика приложения -->
     <script>
 
@@ -643,5 +643,6 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
 })();
 </script>
 <script src="events.js?v=320"></script>
+<script src="race.js?v=330"></script>
 </body>
 </html>
