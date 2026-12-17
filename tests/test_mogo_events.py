@@ -58,5 +58,23 @@ class CalendarTest(unittest.TestCase):
         for u in ("https://evil.example/monopoly-go/events/x", "https://mogostickers.com/api/x", "https://mogostickers.com/monopoly-go/events/x?x=1"):
             with self.assertRaises(ValueError): m.safe_url(u)
 
+class DailyTest(unittest.TestCase):
+    def test_due(self):
+        now=m.utc("2026-12-17T10:00:00Z")
+        self.assertTrue(m.due({},now))
+        self.assertFalse(m.due({"lastAttemptAt":"2026-12-16T10:00:01Z"},now))
+        self.assertTrue(m.due({"lastAttemptAt":"2026-12-16T10:00:00Z"},now))
+        self.assertFalse(m.due({"lastAttemptAt":"2026-12-17T11:00:00Z"},now))
+    def test_sync_time_preserves_rewards(self):
+        e={"id":"example","name":"Example","source":m.CALENDAR+"/example","type":"main","start":"2026-12-17T10:00:00Z","end":"2026-12-18T10:00:00Z"}
+        event={**e,"id":"mogo:example","levels":[{"level":1,"goal":10,"reward":"Dice","dice":5}],"complete":True,"totalLevels":1}
+        base={"events":[event]}
+        corrected={**e,"start":"2026-12-17T11:00:00Z","end":"2026-12-18T11:00:00Z"}
+        result=m.sync_times(base,[corrected])["events"][0]
+        self.assertEqual(result["start"],corrected["start"])
+        self.assertEqual(result["levels"],event["levels"])
+        self.assertEqual(result["id"],event["id"])
+        self.assertEqual(m.sync_times(base,[{**corrected,"source":m.CALENDAR+"/other"}])["events"][0],event)
+
 if __name__=="__main__":
     unittest.main()

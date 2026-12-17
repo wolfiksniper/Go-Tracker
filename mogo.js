@@ -21,21 +21,21 @@
   const controls = node('div',undefined,root);
   const kindLabel = node('label','Тип события',controls);
   const kind = node('select',undefined,kindLabel);
-  kind.style.width = '100%';
+  kind.style.cssText = 'width:100%;font-size:16px;box-sizing:border-box;padding:10px;border:1px solid #52647e;border-radius:8px;color:#e5edf8;background:#1a2636;margin:4px 0 8px';
   node('option','Все события',kind).value = 'all';
   for (const [k,v] of Object.entries(TYPES)) node('option',v,kind).value = k;
   const rangeLabel = node('label','Период',controls);
   const range = node('select',undefined,rangeLabel);
-  range.style.width = '100%';
+  range.style.cssText = kind.style.cssText;
   for (const [k,v] of [['24','Сейчас и следующие 24 часа'],['168','Следующие 7 дней'],['all','Всё расписание'],['active','Только активные']]) node('option',v,range).value = k;
-  const reload = node('button','Обновить календарь',root);
+  const reload = node('button','Обновить из базы GO Tracker',root);
   reload.type = 'button';
   const list = node('div',undefined,root);
   const source = node('a','Открыть MOGO Stickers',root);
   source.href = 'https://mogostickers.com/monopoly-go/events';
   source.target = '_blank'; source.rel = 'noopener noreferrer';
   let data = {events:[],updatedAt:null};
-  let message = '', checkedAt = null;
+  let message = '', checkedAt = null, nextAttemptAt = null;
   let lastSignature = '';
 
   function validate(f) {
@@ -55,21 +55,21 @@
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if(saved) data = validate(saved); } catch {}
   function formatDate(s) { return new Date(s).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
   function timeLeft(t) {
-    const min = Math.max(0, Math.ceil((t-Date.now())/60000));
-    return (min>=1440 ? Math.floor(min/1440)+' д ' : '') + (min>=60 ? Math.floor(min%1440/60)+' ч ' : '') + min%60+' мин';
+    const sec = Math.max(0, Math.ceil((t-Date.now())/1000));
+    return (sec>=86400 ? Math.floor(sec/86400)+' д ' : '') + (sec>=3600 ? Math.floor(sec%86400/3600)+' ч ' : '') + Math.floor(sec%3600/60)+' мин '+sec%60+' сек';
   }
   function render(force=false) {
     const now = Date.now();
     const available = data.events.filter(e => Date.parse(e.end)>now && (kind.value==='all'||e.type===kind.value) &&
       (range.value==='active' ? Date.parse(e.start)<=now : range.value==='all'||Date.parse(e.start)<now+Number(range.value)*3600000));
-    const signature = JSON.stringify([available.map(e=>[e.id,e.end,Date.parse(e.start)<=now]),kind.value,range.value,data.updatedAt,message,typeof feed!=='undefined'?feed.updatedAt:null]);
+    const signature = JSON.stringify([available.map(e=>[e.id,e.end,Date.parse(e.start)<=now]),kind.value,range.value,data.updatedAt,message,checkedAt,nextAttemptAt,typeof feed!=='undefined'?feed.updatedAt:null]);
     if (signature === lastSignature && !force) {
       for (const timer of list.querySelectorAll('[data-mogo-time]')) timer.textContent = (timer.dataset.active==='true'?'До конца: ':'До начала: ')+timeLeft(Number(timer.dataset.mogoTime));
       return;
     }
     lastSignature = signature;
     const age = (checkedAt || data.updatedAt) && Date.parse(checkedAt||data.updatedAt);
-    status.textContent = (message ? message+' · ' : '') + (age ? 'Данные от '+formatDate(age)+(now-age>12*3600000?' · проверьте актуальность источника':'') : 'Данные ещё не получены');
+    status.textContent = (message ? message+' · ' : '') + (age ? 'Данные от '+formatDate(age)+(now-age>30*3600000?' · проверьте актуальность источника':'') : 'Данные ещё не получены') + (nextAttemptAt ? ' · Следующая проверка не ранее '+formatDate(nextAttemptAt) : '');
     list.replaceChildren();
     if (!available.length) node('p','Нет событий для выбранного периода. Измените фильтр или проверьте источник.',list);
     const sorted = available.sort((a,b)=>Number(Date.parse(b.start)<=now)-Number(Date.parse(a.start)<=now)||Date.parse(a.start)-Date.parse(b.start));
@@ -114,8 +114,9 @@
         if(sr.ok) {
           const report=await sr.json();
           const sourceStatus=report.sources?.MOGO?.status;
-          if(['schedule','partial'].includes(sourceStatus))checkedAt=report.sources.MOGO.checkedAt||null;
-          message=({disabled:'Источник не включён',partial:'Часть наград недоступна',error:'Ошибка источника — сохранены последние данные',schedule:'Источник проверен'})[sourceStatus]||message;
+          checkedAt=report.sources?.MOGO?.checkedAt||null;
+          nextAttemptAt=report.sources?.MOGO?.nextAttemptAt||null;
+          message=({disabled:'Источник не включён',partial:'Часть наград недоступна',error:'Ошибка источника — сохранены последние данные',schedule:'Суточная синхронизация завершена',checking:'Выполняется суточная синхронизация'})[sourceStatus]||message;
         }
       } catch {}
     } catch { message='Нет связи с календарём — сохранённые данные'; }
@@ -126,6 +127,6 @@
   render(true);
   load();
   setInterval(load,30*60*1000);
-  setInterval(()=>{if(!page.hidden)render()},15000);
+  setInterval(()=>{if(!page.hidden && root.open)render()},1000);
   window.addEventListener('focus',()=>render(true));
 })();

@@ -32,15 +32,27 @@ jobs:
         run: python scripts/event_engine.py
       - name: Test MOGO adapter
         run: python -m unittest discover -s tests -p test_mogo_events.py -v
-      - name: Update approved MOGO Stickers calendar and rewards
+      - name: Reserve daily MOGO Stickers update
+        id: mogo_daily
         env:
-          MOGO_ALLOWED: ${{ vars.MOGO_ALLOWED }}
-        run: python scripts/mogo_events.py
+          MOGO_ALLOWED: ${{ vars.MOGO_ALLOWED || 'true' }}
+        run: |
+          python scripts/mogo_events.py --reserve
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mogo-sync.json
+          if ! git diff --cached --quiet; then git commit -m "Reserve daily MOGO update"; git push; fi
+      - name: Collect daily MOGO Stickers calendar and rewards
+        if: steps.mogo_daily.outputs.token != ''
+        env:
+          MOGO_ALLOWED: ${{ vars.MOGO_ALLOWED || 'true' }}
+          MOGO_TOKEN: ${{ steps.mogo_daily.outputs.token }}
+        run: python scripts/mogo_events.py --collect "$MOGO_TOKEN"
       - name: Persist last good database
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add events.json mogo-schedule.json
+          git add events.json mogo-schedule.json mogo-sync.json
           if ! git diff --cached --quiet; then git commit -m "Update event database"; git push; fi
       - name: Stage public files only
         run: |

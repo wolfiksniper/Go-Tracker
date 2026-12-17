@@ -299,59 +299,137 @@ def detail(data, e):
                 totalLevels=count, complete=True, source=e["source"])
 
 
-def run():
+
+STATE = Path("mogo-sync.json")
+INTERVAL = timedelta(hours=24)
+
+
+def due(state, now):
+    last = state.get("lastAttemptAt")
+    return not last or now >= utc(last) + INTERVAL
+
+
+def sync_times(base, calendar_rows):
+    """Update published times for matching MOGO IDs, retaining rewards and IDs."""
+    by_id = {"mogo:" + row["id"]: row for row in calendar_rows}
+    events = []
+    for event in base["events"]:
+        row = by_id.get(event["id"])
+        if row and all(event.get(k) == row.get(k) for k in ("source", "name", "type")):
+            event = {**event, "start": row["start"], "end": row["end"]}
+        events.append(event)
+    return engine.validate({**base, "events": events})
+
+
+def read_state():
+    return json.loads(STATE.read_text()) if STATE.exists() else {}
+
+
+def report_status(status):
     report_path = Path("source-status.json")
     report = json.loads(report_path.read_text()) if report_path.exists() else {}
-    report.setdefault("sources", {})
-    status = {"status": "disabled"}
-    if os.getenv("MOGO_ALLOWED", "").lower() == "true":
-        try:
-            client = Client()
-            rows = calendar(client.get(CALENDAR))
-            schedule_path = Path("mogo-schedule.json")
-            old = json.loads(schedule_path.read_text())
-            previous = {e["id"]: e for e in old.get("events", [])}
-            for e in rows:
-                if e["durationMinutes"] is None and e["id"] in previous:
-                    e["durationMinutes"] = previous[e["id"]].get("durationMinutes")
-            if rows != old.get("events"):
-                engine.atomic(schedule_path, {"updatedAt": stamp(datetime.now(UTC)), "events": rows})
-            path = Path("events.json")
-            base = engine.validate(json.loads(path.read_text()))
-            merged = base
-            now = datetime.now(UTC)
-            candidates = [e for e in rows if e["type"] in ("main", "tournament") and
-                          utc(e["end"]) > now and utc(e["start"]) < now + timedelta(hours=48)]
-            warnings = []
-            imported = 0
-            for e in candidates[:8]:
-                # Full tables cannot be shortened or silently replaced by conflicting data.
-                try:
-                    result = detail(client.get(e["source"]), e)
-                    if result:
-                        merged = engine.merge(merged, {"events": [result]})
-                        imported += 1
-                    else:
-                        warnings.append(e["id"] + ": rewards not published")
-                except RuntimeError as exc:
-                    warnings.append(e["id"] + ": " + str(exc))
-                    break
-                except (ValueError, KeyError) as exc:
-                    warnings.append(e["id"] + ": " + str(exc)[:100])
-            if merged != base:
-                merged["updatedAt"] = stamp(now)
-                engine.atomic(path, merged)
-            status = {"status": "schedule" if not warnings else "partial",
-                      "checkedAt": stamp(now),
-                      "rows": len(rows), "rewardTables": imported, "warnings": warnings}
-        except Exception as exc:
-            status = {"status": "error", "message": str(exc)[:250]}
-    report["sources"]["MOGO"] = status
+    report.setdefault("sources", {})["MOGO"] = status
     engine.atomic(report_path, report)
     print(json.dumps(status, ensure_ascii=False))
     if status["status"] == "error":
         print("::warning::MOGO source unavailable; last valid data preserved")
 
 
+def reserve(now=None):
+    """Reserve one collection window before any HTTP request; commit state first."""
+    now = now or datetime.now(UTC)
+    state = read_state()
+    if os.getenv("MOGO_ALLOWED", "true").strip().lower() != "true":
+        report_status({"status": "disabled"})
+        return ""
+    if not due(state, now):
+        status = dict(state.get("result") or {"status": "error", "message": "Previous daily run interrupted"})
+        if status["status"] == "checking":
+            status = {"status": "error", "message": "Previous daily run interrupted"}
+        status.update(lastAttemptAt=state["lastAttemptAt"],
+                      nextAttemptAt=stamp(utc(state["lastAttemptAt"]) + INTERVAL))
+        if state.get("lastSuccessAt"):
+            status["checkedAt"] = state["lastSuccessAt"]
+        report_status(status)
+        return ""
+    token = stamp(now)
+    engine.atomic(STATE, {**state, "lastAttemptAt": token, "result": {"status": "checking"}})
+    report_status({"status": "checking", "lastAttemptAt": token, "nextAttemptAt": stamp(now + INTERVAL)})
+    return token
+
+
+def collect(token):
+    state = read_state()
+    if not token or state.get("lastAttemptAt") != token or state.get("result", {}).get("status") != "checking":
+        raise RuntimeError("Daily source collection must be reserved first")
+    if os.getenv("MOGO_ALLOWED", "true").strip().lower() != "true":
+        report_status({"status": "disabled"})
+        return
+    if not timedelta(0) <= datetime.now(UTC) - utc(token) < timedelta(minutes=30):
+        raise RuntimeError("Expired daily source reservation")
+    try:
+        client = Client()
+        rows = calendar(client.get(CALENDAR))
+        schedule_path = Path("mogo-schedule.json")
+        old = json.loads(schedule_path.read_text())
+        previous = {e["id"]: e for e in old.get("events", [])}
+        for e in rows:
+            if e["durationMinutes"] is None and e["id"] in previous:
+                e["durationMinutes"] = previous[e["id"]].get("durationMinutes")
+        engine.atomic(schedule_path, {"updatedAt": stamp(datetime.now(UTC)), "events": rows})
+        path = Path("events.json")
+        base = engine.validate(json.loads(path.read_text()))
+        merged = sync_times(base, rows)
+        now = datetime.now(UTC)
+        candidates = [e for e in rows if e["type"] in ("main", "tournament") and
+                      utc(e["end"]) > now and utc(e["start"]) < now + timedelta(hours=48)]
+        warnings = []
+        imported = 0
+        for e in candidates[:8]:
+            # Full tables cannot be shortened or silently replaced by conflicting data.
+            try:
+                result = detail(client.get(e["source"]), e)
+                if result:
+                    merged = engine.merge(merged, {"events": [result]})
+                    imported += 1
+                else:
+                    warnings.append(e["id"] + ": rewards not published")
+            except RuntimeError as exc:
+                warnings.append(e["id"] + ": " + str(exc))
+                break
+            except (ValueError, KeyError) as exc:
+                warnings.append(e["id"] + ": " + str(exc)[:100])
+        if merged != base:
+            merged["updatedAt"] = stamp(now)
+            engine.atomic(path, merged)
+        status = {"status": "schedule" if not warnings else "partial",
+                  "checkedAt": stamp(now),
+                  "rows": len(rows), "rewardTables": imported, "warnings": warnings}
+    except Exception as exc:
+        status = {"status": "error", "message": str(exc)[:250]}
+
+    if status["status"] in ("schedule", "partial"):
+        state["lastSuccessAt"] = status["checkedAt"]
+    elif state.get("lastSuccessAt"):
+        status["checkedAt"] = state["lastSuccessAt"]
+    status.update(lastAttemptAt=token, nextAttemptAt=stamp(utc(token) + INTERVAL))
+    state["result"] = status
+    engine.atomic(STATE, state)
+    report_status(status)
+
+
 if __name__ == "__main__":
-    run()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reserve", action="store_true")
+    parser.add_argument("--collect", metavar="TOKEN")
+    args = parser.parse_args()
+    if args.reserve:
+        token = reserve()
+        if os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                output.write("token=" + token + "\n")
+    elif args.collect:
+        collect(args.collect)
+    else:
+        parser.error("Use --reserve and --collect only through the daily workflow")
