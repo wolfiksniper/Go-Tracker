@@ -1,1 +1,7 @@
-{"lastAttemptAt":null,"lastSuccessAt":null,"result":null}
+{
+  "lastAttemptAt": "2026-12-17T08:37:38Z",
+  "lastSuccessAt": null,
+  "result": {
+    "status": "checking"
+  }
+}
