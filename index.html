@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.3.2 — статистика</title>
+    <title>GO Tracker v3.3.3 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -140,13 +140,56 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom));} #bottomNav{positi
 .partner31 details h3{margin-top:10px}
 
 body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font-size:17px} section{background:#1a2636;margin:10px 0;padding:12px;border-color:#344456} #bottomNav{grid-template-columns:repeat(5,minmax(0,1fr));background:#101722} #bottomNav button[aria-pressed=true]{background:#203b3a;color:#69d6ae} #statsPicker,#gamesPicker{margin-top:12px} #statsPicker select,#gamesPicker select,#eventTabs select{display:block;width:100%;box-sizing:border-box;background:#1a2636;color:#e5edf8;border:1px solid #52647e;border-radius:8px;padding:10px;font-size:16px} .bbgrid{display:grid;gap:3px;margin:8px 0}.bbgrid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #52647e;border-radius:4px;font-size:16px}.bbtools{display:flex;flex-wrap:wrap;gap:5px}.bbtools button{flex:1}.bbpieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bbgrid button[data-preview=true]{outline:2px solid #69d6ae;outline-offset:-2px}.bbgrid button[data-clear=true]{box-shadow:inset 0 0 0 2px #fff}.bbfields{display:flex;gap:8px}.bbfields label{flex:1;min-width:0}.bbfields input{width:100%;box-sizing:border-box;font-size:16px}
+
+/* Race: scoped mobile layout, including native checkboxes and selects. */
+#racePage{overflow:hidden;min-width:0}
+#racePage h3{font-size:16px;margin:0 0 12px;line-height:1.35}
+#racePage p{margin:8px 0;line-height:1.45}
+#racePage .race-muted,#racePage #raceStatus{color:#aabbd0;font-size:13px;overflow-wrap:anywhere}
+#racePage .race-auth,#racePage .race-panel{padding:12px;background:#141e2c;border:1px solid #344456;border-radius:12px;min-width:0}
+#racePage .race-auth{margin-bottom:16px}
+#racePage .race-panel{margin-top:16px}
+#racePage .race-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px}
+#racePage .race-heading h3{margin:0}
+#racePage .race-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#racePage .race-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+#racePage .race-wide{grid-column:1/-1}
+#racePage .race-field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#c1cedf;min-width:0}
+#racePage .race-field input,#racePage .race-field select,#racePage .race-field textarea{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;background:#101827;color:#e5edf8;border:1px solid #52647e;border-radius:8px;padding:9px 10px;font:16px system-ui;margin:0;box-sizing:border-box}
+#racePage .race-field select{-webkit-appearance:none;appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,#aabbd0 50%),linear-gradient(135deg,#aabbd0 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+#racePage .race-field textarea{min-height:84px;resize:vertical}
+#racePage button{margin:0;min-height:44px;border-radius:8px;font-size:14px;line-height:1.3;padding:10px;white-space:normal;overflow-wrap:anywhere}
+#racePage .race-secondary{background:#26374b;color:#e5edf8;border:1px solid #41566e}
+#racePage .race-primary{width:100%;margin-top:12px;font-weight:600}
+#racePage .race-preferences{margin-top:14px;border:1px solid #344456;border-radius:10px;background:#101827}
+#racePage .race-check{display:flex;align-items:flex-start;gap:10px;padding:12px;min-height:44px;font-size:14px;line-height:1.4;cursor:pointer}
+#racePage .race-check+.race-check{border-top:1px solid #344456}
+#racePage .race-check input[type=checkbox]{width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;flex:0 0 20px;margin:1px 0 0;padding:0;accent-color:#69d6ae;-webkit-appearance:auto;appearance:auto}
+#racePage .race-check span{flex:1;min-width:0}
+#racePage .race-check small{display:block;font-size:12px;margin-top:2px;line-height:1.4}
+#racePage .race-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+#racePage .race-metric{padding:8px 6px;min-width:0;background:#101827;border-radius:7px;display:grid;gap:3px}
+#racePage .race-metric span{font-size:11px;color:#aabbd0;overflow-wrap:anywhere}
+#racePage .race-metric b{font-size:15px;line-height:1.25;color:#e5edf8;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#racePage .race-totals .race-metric{background:#203b3a}
+#racePage .race-totals .race-metric b{color:#8ce4bb;font-size:17px}
+#racePage .race-members{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:10px}
+#racePage .race-member{border:1px solid #344456;background:#192535;border-radius:10px;padding:10px;min-width:0}
+#racePage .race-member h4{font-size:15px;margin:0 0 8px;overflow-wrap:anywhere}
+#racePage .race-updated{display:block;font-size:11px;margin-top:7px;color:#aabbd0;overflow-wrap:anywhere}
+#racePage #raceInviteResult{overflow-wrap:anywhere}
+#racePage #raceInviteResult:empty{display:none}
+#racePage #raceAdmin>.race-field{margin-top:12px}
+#racePage :is(input,select,textarea,button):focus-visible{outline:2px solid #69d6ae;outline-offset:2px}
+@media(max-width:350px){#racePage .race-panel,#racePage .race-auth{padding:9px}#racePage .race-form-grid{gap:7px}#racePage .race-metric{padding:7px 4px}#racePage .race-metric b{font-size:14px}}
+
 </style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>GO Tracker</h1>
-            <small>GO Tracker v3.3.2</small>
+            <small>GO Tracker v3.3.3</small>
 <div id="statsPicker" hidden><label>Статистика<select id="statsSelect"><option value="home">Обзор аккаунтов</option><option value="daily">Динамика ресурсов</option><option value="events">События и турниры</option><option value="planner">Планировщик ресурсов</option></select></label></div><div id="gamesPicker" hidden><label>Мини-игры<select id="gamesSelect"><option value="blocks">Blocks Boutique</option><option value="heist">Heist Analyzer</option></select></label></div><section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -644,6 +687,6 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
 </script>
 <script src="events.js?v=332"></script>
 <script src="mogo.js?v=332"></script>
-<script src="race.js?v=330"></script>
+<script src="race.js?v=333"></script>
 </body>
 </html>
