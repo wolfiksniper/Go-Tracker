@@ -24,22 +24,28 @@ jobs:
           DAILY_ALLOWED: ${{ vars.DAILY_ALLOWED }}
           GAMING_ALLOWED: ${{ vars.GAMING_ALLOWED }}
         run: |
-          pip install requests protego beautifulsoup4 defusedxml
+          pip install requests protego beautifulsoup4 defusedxml lxml
           python scripts/update_events.py
       - name: Merge approved JSON feeds
         env:
           EVENT_FEED_URLS: ${{ vars.EVENT_FEED_URLS }}
         run: python scripts/event_engine.py
+      - name: Test MOGO adapter
+        run: python -m unittest discover -s tests -p test_mogo_events.py -v
+      - name: Update approved MOGO Stickers calendar and rewards
+        env:
+          MOGO_ALLOWED: ${{ vars.MOGO_ALLOWED }}
+        run: python scripts/mogo_events.py
       - name: Persist last good database
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add events.json
+          git add events.json mogo-schedule.json
           if ! git diff --cached --quiet; then git commit -m "Update event database"; git push; fi
       - name: Stage public files only
         run: |
           mkdir -p public
-          cp index.html events.js events.json race.js history.js sw.js manifest.webmanifest icon-*.png public/
+          cp index.html events.js events.json mogo.js mogo-schedule.json race.js history.js sw.js manifest.webmanifest icon-*.png public/
           if [ -f source-status.json ]; then cp source-status.json public/; cat source-status.json >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
