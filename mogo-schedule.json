@@ -1,15 +1,6 @@
 {
-  "updatedAt": "2026-12-18T08:47:35Z",
+  "updatedAt": "2026-12-19T09:36:04Z",
   "events": [
-    {
-      "id": "electric-wins-dec-16-2026",
-      "name": "Electric Wins",
-      "type": "main",
-      "start": "2026-12-16T21:00:00Z",
-      "end": "2026-12-18T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/electric-wins-dec-16-2026",
-      "durationMinutes": null
-    },
     {
       "id": "tycoon-racers-dec-16-2026",
       "name": "Tycoon Racers",
@@ -29,42 +20,6 @@
       "durationMinutes": null
     },
     {
-      "id": "sticker-boom-dec-17-2026",
-      "name": "Sticker Boom",
-      "type": "flash",
-      "start": "2026-12-17T21:00:00Z",
-      "end": "2026-12-18T20:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/sticker-boom-dec-17-2026",
-      "durationMinutes": 10
-    },
-    {
-      "id": "high-roller-dec-18-2026-08-00-utc",
-      "name": "High Roller",
-      "type": "flash",
-      "start": "2026-12-18T08:00:00Z",
-      "end": "2026-12-18T15:44:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/high-roller-dec-18-2026-08-00-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "rent-frenzy-dec-18-2026-15-45-utc",
-      "name": "Rent Frenzy",
-      "type": "flash",
-      "start": "2026-12-18T15:45:00Z",
-      "end": "2026-12-18T15:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-dec-18-2026-15-45-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "high-roller-dec-18-2026-16-00-utc",
-      "name": "High Roller",
-      "type": "flash",
-      "start": "2026-12-18T16:00:00Z",
-      "end": "2026-12-19T00:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/high-roller-dec-18-2026-16-00-utc",
-      "durationMinutes": 10
-    },
-    {
       "id": "doomstadt-nights-dec-18-2026",
       "name": "Doomstadt Nights",
       "type": "main",
@@ -72,15 +27,6 @@
       "end": "2026-12-20T20:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/doomstadt-nights-dec-18-2026",
       "durationMinutes": null
-    },
-    {
-      "id": "builder-bash-dec-19-2026-01-00-utc",
-      "name": "Builder Bash",
-      "type": "flash",
-      "start": "2026-12-19T01:00:00Z",
-      "end": "2026-12-19T07:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/builder-bash-dec-19-2026-01-00-utc",
-      "durationMinutes": 60
     },
     {
       "id": "high-roller-dec-19-2026-08-00-utc",
@@ -162,6 +108,15 @@
       "end": "2026-12-21T00:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/high-roller-dec-20-2026-16-00-utc",
       "durationMinutes": 10
+    },
+    {
+      "id": "peg-e-prize-drop-dec-20-2026",
+      "name": "Peg-E Prize Drop",
+      "type": "other",
+      "start": "2026-12-20T21:00:00Z",
+      "end": "2026-12-22T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/peg-e-prize-drop-dec-20-2026",
+      "durationMinutes": null
     },
     {
       "id": "sentinel-spoils-dec-20-2026",
@@ -542,6 +497,15 @@
       "durationMinutes": null
     },
     {
+      "id": "avengers-treasures-dec-27-2026",
+      "name": "Avengers Treasures",
+      "type": "other",
+      "start": "2026-12-27T21:00:00Z",
+      "end": "2026-12-30T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/avengers-treasures-dec-27-2026",
+      "durationMinutes": null
+    },
+    {
       "id": "fortunous-timeline-dec-27-2026",
       "name": "Fortunous Timeline",
       "type": "main",
@@ -704,6 +668,24 @@
       "durationMinutes": 60
     },
     {
+      "id": "zipping-around-dec-30-2026",
+      "name": "Zipping Around",
+      "type": "main",
+      "start": "2026-12-30T21:00:00Z",
+      "end": "2027-01-01T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/zipping-around-dec-30-2026",
+      "durationMinutes": null
+    },
+    {
+      "id": "tycoon-class-dec-30-2026",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2026-12-30T21:10:00Z",
+      "end": "2026-12-31T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-30-2026",
+      "durationMinutes": null
+    },
+    {
       "id": "landmark-rush-dec-31-2026-08-00-utc",
       "name": "Landmark Rush",
       "type": "flash",
@@ -711,6 +693,15 @@
       "end": "2026-12-31T19:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/landmark-rush-dec-31-2026-08-00-utc",
       "durationMinutes": 180
+    },
+    {
+      "id": "tycoon-class-dec-31-2026",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2026-12-31T18:00:00Z",
+      "end": "2027-01-02T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-31-2026",
+      "durationMinutes": null
     },
     {
       "id": "high-roller-dec-31-2026-20-00-utc",
@@ -767,6 +758,15 @@
       "durationMinutes": 10
     },
     {
+      "id": "avengers-day-off-jan-1-2027",
+      "name": "Avengers' Day Off",
+      "type": "main",
+      "start": "2027-01-01T18:00:00Z",
+      "end": "2027-01-03T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/avengers-day-off-jan-1-2027",
+      "durationMinutes": null
+    },
+    {
       "id": "builder-bash-jan-2-2027-01-00-utc",
       "name": "Builder Bash",
       "type": "flash",
@@ -809,6 +809,15 @@
       "start": "2027-01-02T18:00:00Z",
       "end": "2027-01-04T17:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/super-blitz-jan-2-2027",
+      "durationMinutes": null
+    },
+    {
+      "id": "tycoon-class-jan-2-2027",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2027-01-02T18:00:00Z",
+      "end": "2027-01-03T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-jan-2-2027",
       "durationMinutes": null
     },
     {
@@ -1010,6 +1019,24 @@
       "durationMinutes": 30
     },
     {
+      "id": "wolverines-wins-jan-6-2027",
+      "name": "Wolverine’s Wins",
+      "type": "main",
+      "start": "2027-01-06T21:00:00Z",
+      "end": "2027-01-08T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/wolverines-wins-jan-6-2027",
+      "durationMinutes": null
+    },
+    {
+      "id": "x-paths-jan-6-2027",
+      "name": "X-Paths",
+      "type": "main",
+      "start": "2027-01-06T21:00:00Z",
+      "end": "2027-01-10T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/x-paths-jan-6-2027",
+      "durationMinutes": null
+    },
+    {
       "id": "tycoon-class-jan-6-2027",
       "name": "Tycoon Class",
       "type": "tournament",
@@ -1098,6 +1125,15 @@
       "end": "2027-01-08T19:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-jan-8-2027-14-00-utc",
       "durationMinutes": 30
+    },
+    {
+      "id": "doomstadt-nights-jan-8-2027",
+      "name": "Doomstadt Nights",
+      "type": "main",
+      "start": "2027-01-08T18:00:00Z",
+      "end": "2027-01-10T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/doomstadt-nights-jan-8-2027",
+      "durationMinutes": null
     },
     {
       "id": "sticker-boom-jan-8-2027",
@@ -1206,6 +1242,24 @@
       "end": "2027-01-11T01:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-jan-10-2027-20-00-utc",
       "durationMinutes": 30
+    },
+    {
+      "id": "fortunous-timeline-jan-10-2027",
+      "name": "Fortunous Timeline",
+      "type": "main",
+      "start": "2027-01-10T21:00:00Z",
+      "end": "2027-01-13T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/fortunous-timeline-jan-10-2027",
+      "durationMinutes": null
+    },
+    {
+      "id": "tycoon-class-jan-10-2027",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2027-01-10T21:00:00Z",
+      "end": "2027-01-11T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-jan-10-2027",
+      "durationMinutes": null
     },
     {
       "id": "free-parking-jan-11-2027-02-00-utc",
@@ -1350,6 +1404,24 @@
       "end": "2027-01-14T07:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/builder-bash-jan-13-2027-20-00-utc",
       "durationMinutes": 60
+    },
+    {
+      "id": "tycoon-class-jan-13-2027",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2027-01-13T21:10:00Z",
+      "end": "2027-01-14T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-jan-13-2027",
+      "durationMinutes": null
+    },
+    {
+      "id": "tycoon-class-jan-14-2027",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2027-01-14T18:00:00Z",
+      "end": "2027-01-16T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-jan-14-2027",
+      "durationMinutes": null
     },
     {
       "id": "high-roller-jan-14-2027-20-00-utc",
