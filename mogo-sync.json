@@ -1,13 +1,7 @@
 {
-  "lastAttemptAt": "2026-12-18T08:47:28Z",
+  "lastAttemptAt": "2026-12-19T09:35:58Z",
   "lastSuccessAt": "2026-12-18T08:47:35Z",
   "result": {
-    "status": "schedule",
-    "checkedAt": "2026-12-18T08:47:35Z",
-    "rows": 165,
-    "rewardTables": 4,
-    "warnings": [],
-    "lastAttemptAt": "2026-12-18T08:47:28Z",
-    "nextAttemptAt": "2026-12-19T08:47:28Z"
+    "status": "checking"
   }
 }
