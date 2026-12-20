@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T09:36:04Z",
+  "updatedAt": "2026-12-20T10:04:56Z",
   "events": [
     {
       "id": "mogo:electric-wins-dec-16-2026",
@@ -3157,6 +3157,298 @@
       "totalLevels": 40,
       "complete": true,
       "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-20-2026"
+    },
+    {
+      "id": "mogo:tycoon-class-dec-21-2026",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2026-12-21T18:00:00Z",
+      "end": "2026-12-22T21:09:00Z",
+      "levels": [
+        {
+          "level": 1,
+          "goal": 10,
+          "reward": "Drop chips · x10",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 2,
+          "goal": 25,
+          "reward": "Кубики ×40",
+          "dice": 40,
+          "tokens": 0
+        },
+        {
+          "level": 3,
+          "goal": 40,
+          "reward": "Drop chips · x12",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 4,
+          "goal": 80,
+          "reward": "Набор наклеек 1★ pack",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 5,
+          "goal": 120,
+          "reward": "Drop chips · x14",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 6,
+          "goal": 150,
+          "reward": "Кубики ×50",
+          "dice": 50,
+          "tokens": 0
+        },
+        {
+          "level": 7,
+          "goal": 100,
+          "reward": "Drop chips · x16",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 8,
+          "goal": 225,
+          "reward": "High Roller · 5 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 9,
+          "goal": 200,
+          "reward": "Кубики ×200",
+          "dice": 200,
+          "tokens": 0
+        },
+        {
+          "level": 10,
+          "goal": 250,
+          "reward": "Drop chips · x18",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 11,
+          "goal": 275,
+          "reward": "Набор наклеек 2★ pack",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 12,
+          "goal": 425,
+          "reward": "Drop chips · x20",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 13,
+          "goal": 200,
+          "reward": "Cash Boost · 5 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 14,
+          "goal": 300,
+          "reward": "Drop chips · x25",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 15,
+          "goal": 350,
+          "reward": "Набор наклеек 3★ pack",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 16,
+          "goal": 475,
+          "reward": "Кубики ×250",
+          "dice": 250,
+          "tokens": 0
+        },
+        {
+          "level": 17,
+          "goal": 350,
+          "reward": "Drop chips · x25",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 18,
+          "goal": 550,
+          "reward": "Mega Heist · 30 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 19,
+          "goal": 250,
+          "reward": "Drop chips · x30",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 20,
+          "goal": 400,
+          "reward": "Кубики ×300",
+          "dice": 300,
+          "tokens": 0
+        },
+        {
+          "level": 21,
+          "goal": 500,
+          "reward": "Drop chips · x30",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 22,
+          "goal": 775,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 23,
+          "goal": 600,
+          "reward": "Кубики ×300",
+          "dice": 300,
+          "tokens": 0
+        },
+        {
+          "level": 24,
+          "goal": 1000,
+          "reward": "Drop chips · x30",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 25,
+          "goal": 800,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 26,
+          "goal": 750,
+          "reward": "Drop chips · x30",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 27,
+          "goal": 850,
+          "reward": "Кубики ×400",
+          "dice": 400,
+          "tokens": 0
+        },
+        {
+          "level": 28,
+          "goal": 1200,
+          "reward": "Drop chips · x30",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 29,
+          "goal": 500,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 30,
+          "goal": 800,
+          "reward": "Cash Boost · 10 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 31,
+          "goal": 900,
+          "reward": "Drop chips · x30",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 32,
+          "goal": 1750,
+          "reward": "Кубики ×600",
+          "dice": 600,
+          "tokens": 0
+        },
+        {
+          "level": 33,
+          "goal": 1200,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 34,
+          "goal": 1000,
+          "reward": "Drop chips · x50",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 35,
+          "goal": 750,
+          "reward": "Builders Bash · 30 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 36,
+          "goal": 2350,
+          "reward": "Кубики ×1000",
+          "dice": 1000,
+          "tokens": 0
+        },
+        {
+          "level": 37,
+          "goal": 1500,
+          "reward": "Drop chips · x50",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 38,
+          "goal": 2000,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 39,
+          "goal": 3500,
+          "reward": "Drop chips · x80",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 40,
+          "goal": 8500,
+          "reward": "Кубики ×2100",
+          "dice": 2100,
+          "tokens": 0
+        }
+      ],
+      "totalLevels": 40,
+      "complete": true,
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-21-2026"
     }
   ]
 }
