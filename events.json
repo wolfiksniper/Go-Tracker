@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T10:50:47Z",
+  "updatedAt": "2026-12-22T11:41:10Z",
   "events": [
     {
       "id": "mogo:electric-wins-dec-16-2026",
@@ -4187,6 +4187,417 @@
       "totalLevels": 40,
       "complete": true,
       "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-22-2026"
+    },
+    {
+      "id": "mogo:tycoon-class-dec-23-2026",
+      "name": "Tycoon Class",
+      "type": "tournament",
+      "start": "2026-12-23T18:00:00Z",
+      "end": "2026-12-25T17:59:00Z",
+      "levels": [
+        {
+          "level": 1,
+          "goal": 15,
+          "reward": "Жетоны ×70",
+          "dice": 0,
+          "tokens": 70
+        },
+        {
+          "level": 2,
+          "goal": 20,
+          "reward": "Кубики ×40",
+          "dice": 40,
+          "tokens": 0
+        },
+        {
+          "level": 3,
+          "goal": 50,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 4,
+          "goal": 75,
+          "reward": "Набор наклеек 1★ pack",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 5,
+          "goal": 90,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 6,
+          "goal": 150,
+          "reward": "Жетоны ×80",
+          "dice": 0,
+          "tokens": 80
+        },
+        {
+          "level": 7,
+          "goal": 150,
+          "reward": "High Roller · 5 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 8,
+          "goal": 325,
+          "reward": "Кубики ×125",
+          "dice": 125,
+          "tokens": 0
+        },
+        {
+          "level": 9,
+          "goal": 200,
+          "reward": "Жетоны ×110",
+          "dice": 0,
+          "tokens": 110
+        },
+        {
+          "level": 10,
+          "goal": 250,
+          "reward": "Набор наклеек 2★ pack",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 11,
+          "goal": 475,
+          "reward": "Кубики ×150",
+          "dice": 150,
+          "tokens": 0
+        },
+        {
+          "level": 12,
+          "goal": 350,
+          "reward": "Жетоны ×130",
+          "dice": 0,
+          "tokens": 130
+        },
+        {
+          "level": 13,
+          "goal": 225,
+          "reward": "Cash Boost · 5 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 14,
+          "goal": 300,
+          "reward": "Набор наклеек 3★ pack",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 15,
+          "goal": 350,
+          "reward": "Жетоны ×150",
+          "dice": 0,
+          "tokens": 150
+        },
+        {
+          "level": 16,
+          "goal": 575,
+          "reward": "Кубики ×200",
+          "dice": 200,
+          "tokens": 0
+        },
+        {
+          "level": 17,
+          "goal": 450,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 18,
+          "goal": 425,
+          "reward": "Жетоны ×160",
+          "dice": 0,
+          "tokens": 160
+        },
+        {
+          "level": 19,
+          "goal": 475,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 20,
+          "goal": 750,
+          "reward": "Кубики ×255",
+          "dice": 255,
+          "tokens": 0
+        },
+        {
+          "level": 21,
+          "goal": 575,
+          "reward": "Жетоны ×180",
+          "dice": 0,
+          "tokens": 180
+        },
+        {
+          "level": 22,
+          "goal": 350,
+          "reward": "Mega Heist · 25 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 23,
+          "goal": 550,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 24,
+          "goal": 1075,
+          "reward": "Кубики ×300",
+          "dice": 300,
+          "tokens": 0
+        },
+        {
+          "level": 25,
+          "goal": 600,
+          "reward": "Жетоны ×250",
+          "dice": 0,
+          "tokens": 250
+        },
+        {
+          "level": 26,
+          "goal": 900,
+          "reward": "Кубики ×335",
+          "dice": 335,
+          "tokens": 0
+        },
+        {
+          "level": 27,
+          "goal": 650,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 28,
+          "goal": 1325,
+          "reward": "Кубики ×355",
+          "dice": 355,
+          "tokens": 0
+        },
+        {
+          "level": 29,
+          "goal": 550,
+          "reward": "Cash Boost · 10 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 30,
+          "goal": 700,
+          "reward": "Жетоны ×300",
+          "dice": 0,
+          "tokens": 300
+        },
+        {
+          "level": 31,
+          "goal": 850,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 32,
+          "goal": 1475,
+          "reward": "Кубики ×400",
+          "dice": 400,
+          "tokens": 0
+        },
+        {
+          "level": 33,
+          "goal": 800,
+          "reward": "Жетоны ×350",
+          "dice": 0,
+          "tokens": 350
+        },
+        {
+          "level": 34,
+          "goal": 1725,
+          "reward": "Кубики ×425",
+          "dice": 425,
+          "tokens": 0
+        },
+        {
+          "level": 35,
+          "goal": 550,
+          "reward": "Mega Heist · 40 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 36,
+          "goal": 850,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 37,
+          "goal": 2200,
+          "reward": "Кубики ×475",
+          "dice": 475,
+          "tokens": 0
+        },
+        {
+          "level": 38,
+          "goal": 850,
+          "reward": "Жетоны ×380",
+          "dice": 0,
+          "tokens": 380
+        },
+        {
+          "level": 39,
+          "goal": 1000,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 40,
+          "goal": 2700,
+          "reward": "Кубики ×550",
+          "dice": 550,
+          "tokens": 0
+        },
+        {
+          "level": 41,
+          "goal": 1225,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 42,
+          "goal": 1125,
+          "reward": "Жетоны ×400",
+          "dice": 0,
+          "tokens": 400
+        },
+        {
+          "level": 43,
+          "goal": 3150,
+          "reward": "Кубики ×600",
+          "dice": 600,
+          "tokens": 0
+        },
+        {
+          "level": 44,
+          "goal": 1775,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 45,
+          "goal": 3200,
+          "reward": "Кубики ×650",
+          "dice": 650,
+          "tokens": 0
+        },
+        {
+          "level": 46,
+          "goal": 1175,
+          "reward": "Жетоны ×420",
+          "dice": 0,
+          "tokens": 420
+        },
+        {
+          "level": 47,
+          "goal": 1975,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 48,
+          "goal": 4050,
+          "reward": "Кубики ×700",
+          "dice": 700,
+          "tokens": 0
+        },
+        {
+          "level": 49,
+          "goal": 2275,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 50,
+          "goal": 4375,
+          "reward": "Кубики ×725",
+          "dice": 725,
+          "tokens": 0
+        },
+        {
+          "level": 51,
+          "goal": 1300,
+          "reward": "Жетоны ×440",
+          "dice": 0,
+          "tokens": 440
+        },
+        {
+          "level": 52,
+          "goal": 1025,
+          "reward": "Wheel Boost · 15 min",
+          "dice": 0,
+          "tokens": null
+        },
+        {
+          "level": 53,
+          "goal": 4700,
+          "reward": "Кубики ×750",
+          "dice": 750,
+          "tokens": 0
+        },
+        {
+          "level": 54,
+          "goal": 2575,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 55,
+          "goal": 5400,
+          "reward": "Кубики ×800",
+          "dice": 800,
+          "tokens": 0
+        },
+        {
+          "level": 56,
+          "goal": 2950,
+          "reward": "Деньги",
+          "dice": 0,
+          "tokens": 0
+        },
+        {
+          "level": 57,
+          "goal": 11950,
+          "reward": "Кубики ×3000",
+          "dice": 3000,
+          "tokens": 0
+        }
+      ],
+      "totalLevels": 57,
+      "complete": true,
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-23-2026"
     }
   ]
 }

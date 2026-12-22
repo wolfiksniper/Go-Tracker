@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T10:50:47Z",
+  "updatedAt": "2026-12-22T11:41:10Z",
   "events": [
     {
       "id": "peg-e-prize-drop-dec-20-2026",
@@ -20,33 +20,6 @@
       "durationMinutes": null
     },
     {
-      "id": "tycoon-class-dec-20-2026",
-      "name": "Tycoon Class",
-      "type": "tournament",
-      "start": "2026-12-20T21:00:00Z",
-      "end": "2026-12-21T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-20-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "free-parking-dec-21-2026-08-00-utc",
-      "name": "Free Parking",
-      "type": "flash",
-      "start": "2026-12-21T08:00:00Z",
-      "end": "2026-12-21T13:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/free-parking-dec-21-2026-08-00-utc",
-      "durationMinutes": 45
-    },
-    {
-      "id": "rent-frenzy-dec-21-2026-14-00-utc",
-      "name": "Rent Frenzy",
-      "type": "flash",
-      "start": "2026-12-21T14:00:00Z",
-      "end": "2026-12-21T19:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-dec-21-2026-14-00-utc",
-      "durationMinutes": 30
-    },
-    {
       "id": "super-blitz-dec-21-2026",
       "name": "Super Blitz",
       "type": "main",
@@ -63,24 +36,6 @@
       "end": "2026-12-22T21:09:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-21-2026",
       "durationMinutes": null
-    },
-    {
-      "id": "lucky-chance-dec-21-2026-20-00-utc",
-      "name": "Lucky Chance",
-      "type": "flash",
-      "start": "2026-12-21T20:00:00Z",
-      "end": "2026-12-22T01:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/lucky-chance-dec-21-2026-20-00-utc",
-      "durationMinutes": 15
-    },
-    {
-      "id": "wheel-boost-dec-22-2026-02-00-utc",
-      "name": "Wheel Boost",
-      "type": "flash",
-      "start": "2026-12-22T02:00:00Z",
-      "end": "2026-12-22T07:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/wheel-boost-dec-22-2026-02-00-utc",
-      "durationMinutes": 20
     },
     {
       "id": "landmark-rush-dec-22-2026-08-00-utc",
@@ -749,6 +704,15 @@
       "durationMinutes": 10
     },
     {
+      "id": "block-boutique-pancakes-jan-3-2027",
+      "name": "Block Boutique Pancakes",
+      "type": "main",
+      "start": "2027-01-03T21:00:00Z",
+      "end": "2027-01-06T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/block-boutique-pancakes-jan-3-2027",
+      "durationMinutes": null
+    },
+    {
       "id": "sentinel-spoils-jan-3-2027",
       "name": "Sentinel Spoils",
       "type": "main",
@@ -1136,6 +1100,15 @@
       "durationMinutes": 30
     },
     {
+      "id": "avengers-treasures-jan-10-2027",
+      "name": "Avengers Treasures",
+      "type": "other",
+      "start": "2027-01-10T21:00:00Z",
+      "end": "2027-01-13T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/avengers-treasures-jan-10-2027",
+      "durationMinutes": null
+    },
+    {
       "id": "fortunous-timeline-jan-10-2027",
       "name": "Fortunous Timeline",
       "type": "main",
@@ -1298,6 +1271,24 @@
       "durationMinutes": 60
     },
     {
+      "id": "electric-wins-jan-13-2027",
+      "name": "Electric Wins",
+      "type": "main",
+      "start": "2027-01-13T21:00:00Z",
+      "end": "2027-01-15T17:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/electric-wins-jan-13-2027",
+      "durationMinutes": null
+    },
+    {
+      "id": "tycoon-racers-jan-13-2027",
+      "name": "Tycoon Racers",
+      "type": "race",
+      "start": "2027-01-13T21:00:00Z",
+      "end": "2027-01-17T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/tycoon-racers-jan-13-2027",
+      "durationMinutes": null
+    },
+    {
       "id": "tycoon-class-jan-13-2027",
       "name": "Tycoon Class",
       "type": "tournament",
@@ -1359,6 +1350,15 @@
       "end": "2027-01-16T00:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/high-roller-jan-15-2027-16-00-utc",
       "durationMinutes": 10
+    },
+    {
+      "id": "avengers-day-off-jan-15-2027",
+      "name": "Avengers' Day Off",
+      "type": "main",
+      "start": "2027-01-15T18:00:00Z",
+      "end": "2027-01-17T20:59:00Z",
+      "source": "https://mogostickers.com/monopoly-go/events/avengers-day-off-jan-15-2027",
+      "durationMinutes": null
     },
     {
       "id": "sticker-boom-jan-15-2027",
