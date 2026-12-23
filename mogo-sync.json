@@ -1,15 +1,7 @@
 {
-  "lastAttemptAt": "2026-12-22T11:41:03Z",
+  "lastAttemptAt": "2026-12-23T12:52:35Z",
   "lastSuccessAt": "2026-12-22T11:41:10Z",
   "result": {
-    "status": "partial",
-    "checkedAt": "2026-12-22T11:41:10Z",
-    "rows": 162,
-    "rewardTables": 5,
-    "warnings": [
-      "super-blitz-dec-21-2026: rewards not published"
-    ],
-    "lastAttemptAt": "2026-12-22T11:41:03Z",
-    "nextAttemptAt": "2026-12-23T11:41:03Z"
+    "status": "checking"
   }
 }
