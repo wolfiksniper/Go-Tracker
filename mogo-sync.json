@@ -2,6 +2,10 @@
   "lastAttemptAt": "2026-12-26T15:02:04Z",
   "lastSuccessAt": "2026-12-25T14:44:40Z",
   "result": {
-    "status": "checking"
+    "status": "error",
+    "message": "JSON-LD and URL disagree",
+    "checkedAt": "2026-12-25T14:44:40Z",
+    "lastAttemptAt": "2026-12-26T15:02:04Z",
+    "nextAttemptAt": "2026-12-27T15:02:04Z"
   }
 }
