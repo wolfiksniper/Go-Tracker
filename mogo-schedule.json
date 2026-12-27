@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T14:44:40Z",
+  "updatedAt": "2026-12-27T15:03:25Z",
   "events": [
     {
       "id": "marvel-holiday-partners-dec-22-2026",
@@ -11,15 +11,6 @@
       "durationMinutes": null
     },
     {
-      "id": "tycoon-class-dec-23-2026",
-      "name": "Tycoon Class",
-      "type": "tournament",
-      "start": "2026-12-23T18:00:00Z",
-      "end": "2026-12-25T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-23-2026",
-      "durationMinutes": null
-    },
-    {
       "id": "amazing-holidays-dec-24-2026",
       "name": "Amazing Holidays",
       "type": "main",
@@ -27,69 +18,6 @@
       "end": "2026-12-27T20:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/amazing-holidays-dec-24-2026",
       "durationMinutes": null
-    },
-    {
-      "id": "golden-blitz-dec-24-2026",
-      "name": "Golden Blitz",
-      "type": "flash",
-      "start": "2026-12-24T18:00:00Z",
-      "end": "2026-12-25T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/golden-blitz-dec-24-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "high-roller-dec-25-2026-14-00-utc",
-      "name": "High Roller",
-      "type": "flash",
-      "start": "2026-12-25T14:00:00Z",
-      "end": "2026-12-25T19:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/high-roller-dec-25-2026-14-00-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "tycoon-class-dec-25-2026",
-      "name": "Tycoon Class",
-      "type": "tournament",
-      "start": "2026-12-25T18:00:00Z",
-      "end": "2026-12-26T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-25-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "cash-boost-dec-25-2026-20-00-utc",
-      "name": "Cash Boost",
-      "type": "flash",
-      "start": "2026-12-25T20:00:00Z",
-      "end": "2026-12-26T01:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/cash-boost-dec-25-2026-20-00-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "rent-frenzy-dec-26-2026-02-00-utc",
-      "name": "Rent Frenzy",
-      "type": "flash",
-      "start": "2026-12-26T02:00:00Z",
-      "end": "2026-12-26T07:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-dec-26-2026-02-00-utc",
-      "durationMinutes": 30
-    },
-    {
-      "id": "wheel-boost-dec-26-2026-08-00-utc",
-      "name": "Wheel Boost",
-      "type": "flash",
-      "start": "2026-12-26T08:00:00Z",
-      "end": "2026-12-26T13:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/wheel-boost-dec-26-2026-08-00-utc",
-      "durationMinutes": 20
-    },
-    {
-      "id": "builder-bash-dec-26-2026-14-00-utc",
-      "name": "Builder Bash",
-      "type": "flash",
-      "start": "2026-12-26T14:00:00Z",
-      "end": "2026-12-26T19:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/builder-bash-dec-26-2026-14-00-utc",
-      "durationMinutes": 60
     },
     {
       "id": "sticker-boom-dec-26-2026",
@@ -108,33 +36,6 @@
       "end": "2026-12-27T20:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-26-2026",
       "durationMinutes": null
-    },
-    {
-      "id": "landmark-rush-dec-26-2026-20-00-utc",
-      "name": "Landmark Rush",
-      "type": "flash",
-      "start": "2026-12-26T20:00:00Z",
-      "end": "2026-12-27T01:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/landmark-rush-dec-26-2026-20-00-utc",
-      "durationMinutes": 180
-    },
-    {
-      "id": "cash-boost-dec-27-2026-02-00-utc",
-      "name": "Cash Boost",
-      "type": "flash",
-      "start": "2026-12-27T02:00:00Z",
-      "end": "2026-12-27T07:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/cash-boost-dec-27-2026-02-00-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "mega-heist-dec-27-2026-08-00-utc",
-      "name": "Mega Heist",
-      "type": "flash",
-      "start": "2026-12-27T08:00:00Z",
-      "end": "2026-12-27T13:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/mega-heist-dec-27-2026-08-00-utc",
-      "durationMinutes": 45
     },
     {
       "id": "high-roller-dec-27-2026-14-00-utc",
