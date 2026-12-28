@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.4.0 — статистика</title>
+    <title>GO Tracker v3.4.1 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -204,13 +204,23 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
 #dgModes button[aria-pressed=true]{background:#205548;border-color:#78e1be;color:#bdf8e3}
 #dig button:disabled{opacity:.5}
 #dig :focus-visible{outline:2px solid #ffdc84}
+#dgBoard button{position:relative}
+#dgBoard button[data-badge]::after{content:attr(data-badge);position:absolute;top:1px;right:2px;color:#ffda8b;font-size:10px;line-height:1;background:#192535;border-radius:4px;padding:1px}
+#dgBoard button.done{background:#85dbbf;color:#103930}
+#dgBoard button.zone{border-color:#b8a0fc;box-shadow:inset 0 0 0 2px #af92ff}
+#dgBoard button.selected{outline:2px solid white}
+#dig #dgModes button:last-child{grid-column:1/-1}
+#dig #dgBlast:empty{display:none}
+#dig #dgBlast{color:#d7c5ff}
+#dig .dgCheck input{flex-shrink:0}
+#dig #dgBoard button[data-badge]{padding-top:8px}
 </style>
 </head>
 <body>
     <!-- Интерфейс -->
         <main>
             <h1>GO Tracker</h1>
-            <small>GO Tracker v3.4.0</small>
+            <small>GO Tracker v3.4.1</small>
 <div id="statsPicker" hidden><label>Статистика<select id="statsSelect"><option value="home">Обзор аккаунтов</option><option value="daily">Динамика ресурсов</option><option value="events">События и турниры</option><option value="planner">Планировщик ресурсов</option></select></label></div><div id="gamesPicker" hidden><label>Мини-игры<select id="gamesSelect"><option value="blocks">Blocks Boutique</option><option value="heist">Heist Analyzer</option><option value="dig">Раскопки</option></select></label></div><section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -298,7 +308,7 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
             </section>
             <section data-page="race" id="racePage" hidden></section><section data-page="planner" id="plannerPage" hidden></section><section data-page="dig" id="dig" hidden>
 <h2>Раскопки</h2>
-<div class="dgRow"><select id="dgPreset" aria-label="Шаблон поля"><option value="">Выбрать поле…</option><option value="1">Уровень 1 · 3 × 4</option><option value="2">Уровень 2 · 5 × 5</option></select><button id="dgClear">Заново</button></div>
+<div class="dgRow"><select id="dgPreset" aria-label="Шаблон поля"><option value="">Выбрать поле…</option></select><button id="dgClear">Заново</button></div>
 <details id="dgSetup"><summary id="dgSummary"></summary>
 <div class="dgRow"><label>Строки<select id="dgH"></select></label><label>Столбцы<select id="dgW"></select></label></div>
 <p>Фигуры · ширина × высота</p>
@@ -309,11 +319,15 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
 </details>
 <div id="dgTip" role="status"></div>
 <div id="dgBoard"></div>
-<div id="dgModes"><button>Промах</button><button>Попал</button><button>Нет клетки</button><button>Стереть</button></div>
-<p>Выбери результат и отметь клетку на поле. Серые углы обозначь через «Нет клетки».</p>
+<div id="dgModes"><button>Промах</button><button>Попал</button><button>Фигура собрана</button><button>Стереть</button><button>Защита ×2</button><button>Снял защиту</button><button>Нет клетки</button></div>
+<p id="dgHelp" role="status"></p>
+<label class="dgCheck"><input type="checkbox" id="dgBonus">Бонусное открытие ★</label>
+<small>Для бесплатных клеток включи ★ и отмечай попадания и промахи. Затем отключи ★.</small>
+<label class="dgCheck"><input type="checkbox" id="dgBoost">Показать зону бустера</label>
+<p id="dgBlast"></p>
 <button id="dgUndo">Отменить ход</button>
 <small id="dgInfo"></small>
-<small>Проценты показывают долю подходящих раскладок с фигурой в клетке. Модель считает все допустимые размещения равновероятными.</small>
+<small>Подсказка учитывает шанс на один заряд. Размеры фигур в шаблонах можно уточнить по своему полю. Проценты показывают долю подходящих раскладок с фигурой в клетке. Модель считает все допустимые размещения равновероятными.</small>
 </section><section data-page="blocks" id="blocksPage" hidden></section><section data-page="heist" id="heistPage" hidden></section><section data-page="settings" hidden><h2>Настройки и сохранения</h2><div id="importSettings"></div><button onclick="exportSave()">Экспорт сохранения</button> <button onclick="document.getElementById('saveImport').click()">Импорт сохранения</button><input hidden id="saveImport" type="file" accept=".json" onchange="importSave(this)"><button onclick="save()">Сохранить изменения</button> <button style="background:#a83d49" onclick="clearAll()">Очистить всё — пустые поля</button> <button onclick="if(confirm('Вернуть пустой шаблон и удалить введённые данные?')){localStorage.removeItem('monopoly_go_tracker_public_v1');location.reload()}">Вернуть пустой шаблон</button>
             <p>
                 <small>Имена аккаунтов и всех партнёров редактируются. Удаление твинка скрывает его статистику, но сохраняет данные и партнёрский объект. Повторное добавление восстанавливает его показатели. Поля редактируются. Сохранение работает локально в браузере. Балансы не синхронизируются с игрой. Количество уровней, награды и пороги этапов редактируются вручную.</small>
@@ -730,7 +744,7 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
 <script>
 (()=>{
 'use strict';
-function solveDig({w,h,pieces,marks,rotate}){
+function solveDig({w,h,pieces,marks,rotate,cost=[]}){
   const n=w*h, counts=Array(n).fill(0), used=new Uint8Array(n);
   const hits=marks.flatMap((m,i)=>m===1?[i]:[]);
   const groups=pieces.map(([a,b])=>{
@@ -776,36 +790,56 @@ function solveDig({w,h,pieces,marks,rotate}){
     }
   }
   let best=-1;
-  counts.forEach((v,i)=>{if(!marks[i]&&v&&(best<0||v>counts[best]))best=i});
+  counts.forEach((v,i)=>{if(!marks[i]&&v&&(best<0||v*(cost[best]||1)>counts[best]*(cost[i]||1)))best=i});
   return {counts,total,best,sample,area,hits:hits.length};
 }
 const $=id=>document.getElementById('dg'+id),key='go_dig_1';
-function preset(second){
-  return second?{w:5,h:5,pieces:[[1,3],[1,2],[1,3]],rotate:true,marks:Array.from({length:25},(_,i)=>[0,4,20,24].includes(i)?3:0)}:
-    {w:4,h:3,pieces:[[1,2]],rotate:true,marks:Array(12).fill(0)};
+// Rows, columns, shapes, missing and protected cells (one-based row/column).
+const levels=[
+ [3,4,[[1,2]]],
+ [5,5,[[1,3],[1,2],[1,3]],[11,15,51,55]],
+ [5,5,[[1,2],[1,3]],[11,15,23,32,33,34,43,51,55]],
+ [5,6,[[4,2]]],
+ [6,4,[[1,4],[2,2]],[11,21,31,44,54,64],[32,43]],
+ [5,6,[[1,4],[1,4],[1,4]],[],[12,22,31,32,33,34,35,36,42,45,52,55]],
+ [5,5,[[1,3],[1,3],[1,3]],[22,32,33,34,44]],
+ [6,4,[[1,4],[2,2],[1,3]]]
+];
+function preset(level){
+  const [h,w,pieces,holes=[],locks=[]]=levels[level-1];
+  const cells=list=>Array.from({length:w*h},(_,i)=>list.includes(10*(1+Math.floor(i/w))+i%w+1));
+  return {level,w,h,pieces:pieces.map(p=>p.slice()),rotate:true,marks:cells(holes).map(v=>v?3:0),
+    locks:cells(locks),broken:[],free:[],found:[]};
 }
-let state=preset(true),mode=2,history=[];
-try{const s=JSON.parse(localStorage.getItem(key));if(s&&s.marks.length===s.w*s.h&&s.pieces.length)state=s}catch{}
+let state=preset(1),mode=2,history=[],corner=null;
+try{
+  const s=JSON.parse(localStorage.getItem(key));
+  if(s&&s.marks.length===s.w*s.h&&s.pieces.length)state={locks:[],broken:[],free:[],found:[],...s};
+}catch{}
+levels.forEach(([h,w],i)=>$('Preset').add(new Option('Уровень '+(i+1)+' · '+h+' × '+w,i+1)));
 function change(fn){
-  history.push(JSON.stringify(state));if(history.length>60)history.shift();
-  fn();draw();
+  history.push(JSON.stringify(state));if(history.length>80)history.shift();
+  corner=null;fn();draw();
+}
+function resize(w,h){
+  change(()=>{
+    for(const field of ['marks','locks','broken','free']){
+      state[field]=Array.from({length:w*h},(_,i)=>{
+        const x=i%w,y=Math.floor(i/w);
+        return x<state.w&&y<state.h?state[field][y*state.w+x]||0:0;
+      });
+    }
+    state.found=[];state.w=w;state.h=h;state.level=null;
+  });
 }
 function options(el,n,v,fn){
   el.replaceChildren();
   for(let i=1;i<=n;i++)el.add(new Option(i,i));
   el.value=v;el.onchange=()=>fn(+el.value);
 }
-function resize(w,h){
-  change(()=>{
-    state.marks=Array.from({length:w*h},(_,i)=>{
-      const x=i%w,y=Math.floor(i/w);
-      return x<state.w&&y<state.h?state.marks[y*state.w+x]:0;
-    });state.w=w;state.h=h;
-  });
-}
 function setup(){
   const {w,h,pieces,rotate}=state;
-  $('Summary').textContent=h+' × '+w+' · Фигуры: '+pieces.map(p=>p.join('×')).join(', ');
+  $('Summary').textContent=(state.level?'Ур. '+state.level+' · ':'')+h+' × '+w+' · Фигуры: '+pieces.map(p=>p.join('×')).join(', ');
   options($('W'),10,w,v=>resize(v,h));options($('H'),10,h,v=>resize(w,v));
   $('Rotate').checked=rotate;
   $('Pieces').replaceChildren();
@@ -814,49 +848,121 @@ function setup(){
     p.forEach((v,i)=>{
       const el=document.createElement('select');
       el.setAttribute('aria-label',(i?'Высота':'Ширина')+' фигуры '+(k+1));
-      options(el,5,v,x=>change(()=>p[i]=x));
+      options(el,5,v,x=>change(()=>p[i]=x));el.disabled=state.found.some(f=>f.k===k);
       if(i)row.append('×');row.append(el);
     });
-    const del=document.createElement('button');del.textContent='Убрать';del.disabled=pieces.length===1;
-    del.onclick=()=>change(()=>pieces.splice(k,1));row.append(del);$('Pieces').append(row);
+    const del=document.createElement('button');del.textContent='Убрать';del.disabled=pieces.length===1||state.found.some(f=>f.k===k);
+    del.onclick=()=>change(()=>{pieces.splice(k,1);state.found.forEach(f=>{if(f.k>k)f.k--})});row.append(del);$('Pieces').append(row);
   });
   $('Add').disabled=pieces.length>=10;
 }
+function calculate(s){
+  const marks=s.marks.slice();
+  for(const f of s.found)for(const i of f.cells)marks[i]=2;
+  const cost=marks.map((_,i)=>s.locks[i]&&!s.broken[i]?2:1);
+  const pieces=s.pieces.filter((_,k)=>!s.found.some(f=>f.k===k));
+  return {...solveDig({...s,marks,pieces,cost}),cost};
+}
+function register(i){
+  const {w,marks,found,pieces,rotate}=state;
+  if(marks[i]!==1){$('Help').textContent='Сначала отметь все части через «Попал». Выбери две крайние открытые клетки.';return}
+  if(found.some(f=>f.cells.includes(i))){$('Help').textContent='Уже собрана. Для снятия отметки выбери «Стереть».';return}
+  if(corner===null){corner=i;$('Help').textContent='Теперь нажми противоположный угол или другой конец фигуры.';draw();return}
+  const x=Math.min(i%w,corner%w),y=Math.floor(Math.min(i,corner)/w);
+  const a=Math.abs(i%w-corner%w)+1,b=Math.abs(Math.floor(i/w)-Math.floor(corner/w))+1;
+  const cells=Array.from({length:a*b},(_,j)=>(y+Math.floor(j/a))*w+x+j%a);
+  const k=pieces.findIndex(([u,v],k)=>!found.some(f=>f.k===k)&&((u===a&&v===b)||(rotate&&u===b&&v===a)));
+  if(k<0||cells.some(t=>marks[t]!==1||found.some(f=>f.cells.includes(t)))){
+    corner=null;draw();$('Help').textContent='Проверь размер и попадания внутри фигуры. Выбери края заново.';return;
+  }
+  change(()=>found.push({k,cells}));choose(2);
+}
+function tap(i){
+  const {marks,locks,broken,free,found}=state;
+  if(mode===6)return register(i);
+  if(found.some(f=>f.cells.includes(i))){
+    if(mode===0)change(()=>state.found=found.filter(f=>!f.cells.includes(i)));
+    else $('Help').textContent='Фигура собрана. «Стереть» снимет фиксацию, сохранив попадания.';
+    return;
+  }
+  if(mode===4||mode===5){
+    if(marks[i]){$('Help').textContent='Защиту можно отметить только на закрытой клетке.';return}
+    change(()=>{locks[i]=mode===4?!locks[i]:true;broken[i]=mode===5});return;
+  }
+  if(marks[i]===3&&(mode===1||mode===2))return;
+  change(()=>{
+    marks[i]=mode;free[i]=(mode===1||mode===2)&&$('Bonus').checked;
+    if(mode===3)locks[i]=false;
+    if(mode===0||mode===3)broken[i]=false;
+  });
+}
+function blast({w,h,marks},counts,total){
+  let score=-1,center=-1,tiles=[];
+  marks.forEach((m,i)=>{
+    if(m)return;
+    const pool=[];
+    marks.forEach((v,j)=>{
+      if(!v&&Math.abs(i%w-j%w)+Math.abs(Math.floor(i/w)-Math.floor(j/w))<=2)pool.push(j);
+    });
+    const value=pool.reduce((s,j)=>s+counts[j],0);
+    if(value>score||(value===score&&pool.length>tiles.length)){score=value;center=i;tiles=pool}
+  });
+  return {center,tiles};
+}
 function draw(){
   setup();
-  const {w,h,marks}=state;
-  const {total,best,counts,sample,area,hits}=solveDig(state);
-  const pct=i=>Math.round(counts[i]*100/total)+'%';
+  const {w,h,marks,found}=state;
+  $('Rotate').disabled=!!found.length;
+  const {total,best,counts,sample,cost}=calculate(state);
+  const pct=i=>{const p=counts[i]*100/total;return (p>99.5&&p<100?'>99':p>0&&p<0.5?'<1':Math.round(p))+'%'};
   const coord=i=>'ряд '+(1+Math.floor(i/w))+', столбец '+(1+i%w);
-  $('Tip').textContent=!total?(sample?'Не удалось подобрать раскладку. Проверь размеры и отметки.':'Нет подходящих раскладок. Проверь фигуры и отметки.'):
-    best<0?'Все клетки фигур открыты!':'Копай здесь · '+coord(best)+' · '+(sample?'≈ ':'')+pct(best);
-  $('Info').textContent=(sample?'Выборка · '+total.toLocaleString('ru')+' совпадений':'Полный перебор')+' · Открыто '+hits+' из '+area+' клеток фигур';
+  $('Tip').textContent=!total?(sample?'Недостаточно совпадений. Зафиксируй собранные фигуры или проверь отметки.':'Нет подходящих раскладок. Проверь фигуры и отметки.'):
+    best<0?'Все клетки фигур открыты!':'Копай · '+coord(best)+' · '+(sample?'≈ ':'')+pct(best)+' · '+(cost[best]===2?'2 заряда':'1 заряд');
+  const boost=$('Boost').checked&&best>=0?blast(state,counts,total):null;
+  $('Blast').textContent=boost?'Если можно выбрать центр, попробуй '+coord(boost.center)+'. В зоне до '+boost.tiles.length+' закрытых клеток. Оценка по ромбу из обучения, радиус 2.':'';
+  $('Info').textContent=(sample?'Выборка · '+total+' совпадений':'Полный перебор')+' · Зафиксировано '+found.length+' из '+state.pieces.length+' · Бонусных клеток '+state.free.filter(Boolean).length;
   const board=$('Board');board.replaceChildren();board.style.gridTemplateColumns='16px repeat('+w+',minmax(0,1fr))';board.style.setProperty('--cols',w);
   function axis(v){const s=document.createElement('span');s.textContent=v;board.append(s)}
   axis('');for(let c=1;c<=w;c++)axis(c);
+  const max=Math.max(1,...counts.filter((v,i)=>!marks[i]));
   marks.forEach((m,i)=>{
     if(i%w===0)axis(1+Math.floor(i/w));
-    const b=document.createElement('button');
-    b.className=['','hit','miss','hole'][m]+(i===best?' best':'');
-    b.textContent=m?['','✓','×','·'][m]:total?pct(i):'?';
-    if(!m&&total)b.style.backgroundColor='hsl(165 48% '+(14+21*counts[i]/Math.max(1,counts[best]||0))+'%)';
-    b.setAttribute('aria-label',coord(i)+' · '+(['','Попадание','Промах','Нет клетки'][m]||b.textContent));
-    b.onclick=()=>{if(m!==mode)change(()=>marks[i]=mode)};
-    board.append(b);
+    const b=document.createElement('button'),done=found.some(f=>f.cells.includes(i));
+    b.className=['','hit','miss','hole'][m]+(i===best?' best':'')+(done?' done':'')+(boost?.tiles.includes(i)?' zone':'')+(i===corner?' selected':'');
+    b.textContent=m?['',done?'✓✓':'✓','×','·'][m]:total?pct(i):'?';
+    if(!m&&total)b.style.backgroundColor='hsl(165 48% '+(14+21*counts[i]/max)+'%)';
+    const tag=state.free[i]?'★':!m&&state.locks[i]?(cost[i]===2?'×2':'×1'):'';
+    if(tag)b.dataset.badge=tag;
+    b.setAttribute('aria-label',coord(i)+' · '+(['',done?'Собрана':'Попадание','Промах','Нет клетки'][m]||b.textContent)+' '+tag);
+    b.onclick=()=>tap(i);board.append(b);
   });
   $('Undo').disabled=!history.length;
   try{localStorage.setItem(key,JSON.stringify(state))}catch{$('Info').textContent+=' · Не удалось сохранить'}
 }
 function choose(v){
-  mode=v;[...$('Modes').children].forEach((b,i)=>{
-    const val=[2,1,3,0][i];b.setAttribute('aria-pressed',String(mode===val));b.onclick=()=>choose(val);
+  mode=v;corner=null;
+  if(v!==1&&v!==2)$('Bonus').checked=false;
+  $('Help').textContent=[
+    'Сними фиксацию фигуры или сотри отметку клетки.',
+    'Отметь открытую часть сокровища.',
+    'Отметь пустую клетку после открытия.',
+    'Отметь недоступные клетки поля.',
+    'Нажимай на закрытые клетки, чтобы добавить или убрать защиту.',
+    'После первого удара по защите отметь клетку здесь. Она ещё закрыта.',
+    'Сначала отметь все попадания. Затем нажми на два конца или противоположные углы найденной фигуры.'
+  ][v];
+  [...$('Modes').children].forEach((b,i)=>{
+    const val=[2,1,6,0,4,5,3][i];b.setAttribute('aria-pressed',String(mode===val));b.onclick=()=>{choose(val);draw()};
   });
 }
-$('Preset').onchange=e=>{const v=e.target.value;if(v)change(()=>state=preset(v==='2'));e.target.value=''};
+function resetTools(){choose(2);$('Bonus').checked=false;$('Boost').checked=false}
+$('Preset').onchange=e=>{const v=e.target.value;if(v){resetTools();change(()=>state=preset(+v))}e.target.value=''};
 $('Rotate').onchange=e=>change(()=>state.rotate=e.target.checked);
 $('Add').onclick=()=>change(()=>state.pieces.push([1,2]));
-$('Clear').onclick=()=>change(()=>state.marks=state.marks.map(m=>m===3?3:0));
-$('Undo').onclick=()=>{if(history.length){state=JSON.parse(history.pop());draw()}};
+$('Clear').onclick=()=>{resetTools();change(()=>{state.marks=state.marks.map(m=>m===3?3:0);state.found=[];state.broken=[];state.free=[]})};
+$('Undo').onclick=()=>{if(history.length){corner=null;state=JSON.parse(history.pop());choose(mode);draw()}};
+$('Boost').onchange=draw;
+$('Bonus').onchange=()=>{if(mode!==1&&mode!==2)choose(2)};
 choose(mode);draw();
 })();
 </script>
