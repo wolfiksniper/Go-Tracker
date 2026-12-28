@@ -1,60 +1,6 @@
 {
-  "updatedAt": "2026-12-27T15:03:25Z",
+  "updatedAt": "2026-12-28T15:48:01Z",
   "events": [
-    {
-      "id": "marvel-holiday-partners-dec-22-2026",
-      "name": "Marvel Holiday Partners",
-      "type": "partner",
-      "start": "2026-12-22T21:00:00Z",
-      "end": "2026-12-27T20:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/marvel-holiday-partners-dec-22-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "amazing-holidays-dec-24-2026",
-      "name": "Amazing Holidays",
-      "type": "main",
-      "start": "2026-12-24T18:00:00Z",
-      "end": "2026-12-27T20:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/amazing-holidays-dec-24-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "sticker-boom-dec-26-2026",
-      "name": "Sticker Boom",
-      "type": "flash",
-      "start": "2026-12-26T18:00:00Z",
-      "end": "2026-12-27T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/sticker-boom-dec-26-2026",
-      "durationMinutes": 10
-    },
-    {
-      "id": "tycoon-class-dec-26-2026",
-      "name": "Tycoon Class",
-      "type": "tournament",
-      "start": "2026-12-26T18:00:00Z",
-      "end": "2026-12-27T20:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-26-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "high-roller-dec-27-2026-14-00-utc",
-      "name": "High Roller",
-      "type": "flash",
-      "start": "2026-12-27T14:00:00Z",
-      "end": "2026-12-27T19:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/high-roller-dec-27-2026-14-00-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "board-rush-dec-27-2026-20-00-utc",
-      "name": "Board Rush",
-      "type": "flash",
-      "start": "2026-12-27T20:00:00Z",
-      "end": "2026-12-28T01:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/board-rush-dec-27-2026-20-00-utc",
-      "durationMinutes": null
-    },
     {
       "id": "avengers-treasures-dec-27-2026",
       "name": "Avengers Treasures",
@@ -81,24 +27,6 @@
       "end": "2026-12-28T17:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-27-2026",
       "durationMinutes": null
-    },
-    {
-      "id": "builder-bash-dec-28-2026-02-00-utc",
-      "name": "Builder Bash",
-      "type": "flash",
-      "start": "2026-12-28T02:00:00Z",
-      "end": "2026-12-28T07:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/builder-bash-dec-28-2026-02-00-utc",
-      "durationMinutes": 60
-    },
-    {
-      "id": "rent-frenzy-dec-28-2026-08-00-utc",
-      "name": "Rent Frenzy",
-      "type": "flash",
-      "start": "2026-12-28T08:00:00Z",
-      "end": "2026-12-28T13:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-dec-28-2026-08-00-utc",
-      "durationMinutes": 30
     },
     {
       "id": "mega-heist-dec-28-2026-14-00-utc",
