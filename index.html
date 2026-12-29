@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.4.2 — статистика</title>
+    <title>GO Tracker v3.4.3 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -220,7 +220,7 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
     <!-- Интерфейс -->
         <main>
             <h1>GO Tracker</h1>
-            <small>GO Tracker v3.4.2</small>
+            <small>GO Tracker v3.4.3</small>
 <div id="statsPicker" hidden><label>Статистика<select id="statsSelect"><option value="home">Обзор аккаунтов</option><option value="daily">Динамика ресурсов</option><option value="events">События и турниры</option><option value="planner">Планировщик ресурсов</option></select></label></div><div id="gamesPicker" hidden><label>Мини-игры<select id="gamesSelect"><option value="blocks">Blocks Boutique</option><option value="heist">Heist Analyzer</option><option value="dig">Раскопки</option></select></label></div><section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -804,7 +804,8 @@ const levels=[
  [5,6,[[1,4],[1,4],[1,4]],[],[12,22,31,32,33,34,35,36,42,45,52,55]],
  [5,5,[[1,3],[1,3],[1,3]],[22,32,33,34,44]],
  [6,4,[[1,4],[2,2],[1,3]]],
- [4,6,[[1,3],[1,3],[1,3]],[],[12,15,23,24,33,34,42,45]]
+ [4,6,[[1,3],[1,3],[1,3]],[],[12,15,23,24,33,34,42,45]],
+ [6,6,[[1,1],[2,2],[1,3]],[11,16,61,66],[12,15,21,26,51,56,62,65]]
 ];
 function preset(level){
   const [h,w,pieces,holes=[],locks=[]]=levels[level-1];
@@ -868,7 +869,7 @@ function register(i){
   const {w,marks,found,pieces,rotate}=state;
   if(marks[i]!==1){$('Help').textContent='Сначала отметь все части через «Попал». Выбери две крайние открытые клетки.';return}
   if(found.some(f=>f.cells.includes(i))){$('Help').textContent='Уже собрана. Для снятия отметки выбери «Стереть».';return}
-  if(corner===null){corner=i;$('Help').textContent='Теперь нажми противоположный угол или другой конец фигуры.';draw();return}
+  if(corner===null){corner=i;$('Help').textContent='Нажми противоположный угол или другой конец. Для 1×1 нажми ту же клетку ещё раз.';draw();return}
   const x=Math.min(i%w,corner%w),y=Math.floor(Math.min(i,corner)/w);
   const a=Math.abs(i%w-corner%w)+1,b=Math.abs(Math.floor(i/w)-Math.floor(corner/w))+1;
   const cells=Array.from({length:a*b},(_,j)=>(y+Math.floor(j/a))*w+x+j%a);
