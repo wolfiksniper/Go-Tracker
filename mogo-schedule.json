@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T15:48:01Z",
+  "updatedAt": "2026-12-29T16:21:29Z",
   "events": [
     {
       "id": "avengers-treasures-dec-27-2026",
@@ -20,24 +20,6 @@
       "durationMinutes": null
     },
     {
-      "id": "tycoon-class-dec-27-2026",
-      "name": "Tycoon Class",
-      "type": "tournament",
-      "start": "2026-12-27T21:00:00Z",
-      "end": "2026-12-28T17:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-27-2026",
-      "durationMinutes": null
-    },
-    {
-      "id": "mega-heist-dec-28-2026-14-00-utc",
-      "name": "Mega Heist",
-      "type": "flash",
-      "start": "2026-12-28T14:00:00Z",
-      "end": "2026-12-28T19:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/mega-heist-dec-28-2026-14-00-utc",
-      "durationMinutes": 45
-    },
-    {
       "id": "tycoon-class-dec-28-2026",
       "name": "Tycoon Class",
       "type": "tournament",
@@ -45,33 +27,6 @@
       "end": "2026-12-29T17:59:00Z",
       "source": "https://mogostickers.com/monopoly-go/events/tycoon-class-dec-28-2026",
       "durationMinutes": null
-    },
-    {
-      "id": "rent-frenzy-dec-28-2026-20-00-utc",
-      "name": "Rent Frenzy",
-      "type": "flash",
-      "start": "2026-12-28T20:00:00Z",
-      "end": "2026-12-29T01:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/rent-frenzy-dec-28-2026-20-00-utc",
-      "durationMinutes": 30
-    },
-    {
-      "id": "roll-match-dec-29-2026-02-00-utc",
-      "name": "Roll Match",
-      "type": "flash",
-      "start": "2026-12-29T02:00:00Z",
-      "end": "2026-12-29T07:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/roll-match-dec-29-2026-02-00-utc",
-      "durationMinutes": 10
-    },
-    {
-      "id": "lucky-chance-dec-29-2026-08-00-utc",
-      "name": "Lucky Chance",
-      "type": "flash",
-      "start": "2026-12-29T08:00:00Z",
-      "end": "2026-12-29T13:59:00Z",
-      "source": "https://mogostickers.com/monopoly-go/events/lucky-chance-dec-29-2026-08-00-utc",
-      "durationMinutes": 15
     },
     {
       "id": "high-roller-dec-29-2026-14-00-utc",
