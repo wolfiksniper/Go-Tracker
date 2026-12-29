@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>GO Tracker v3.4.3 — статистика</title>
+    <title>GO Tracker v3.4.4 — статистика</title>
     <meta name="theme-color" content="#101827">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -220,7 +220,7 @@ body{background:#101722;font-size:14px} h1{color:#69d6ae;font-size:23px} h2{font
     <!-- Интерфейс -->
         <main>
             <h1>GO Tracker</h1>
-            <small>GO Tracker v3.4.3</small>
+            <small>GO Tracker v3.4.4</small>
 <div id="statsPicker" hidden><label>Статистика<select id="statsSelect"><option value="home">Обзор аккаунтов</option><option value="daily">Динамика ресурсов</option><option value="events">События и турниры</option><option value="planner">Планировщик ресурсов</option></select></label></div><div id="gamesPicker" hidden><label>Мини-игры<select id="gamesSelect"><option value="blocks">Blocks Boutique</option><option value="heist">Heist Analyzer</option><option value="dig">Раскопки</option></select></label></div><section id="eventsPage" data-page="events" hidden><h2>Актуальные события</h2><p id="activeOverview"></p><p id="eventWarning" role="status"></p><p id="feedStatus" role="status">Загрузка базы…</p><button onclick="loadEvents()">Обновить события</button> <button onclick="document.getElementById('eventImport').click()">Импорт таблицы событий</button><input hidden type="file" id="eventImport" accept=".json" onchange="importEvents(this)"><button id="showAllEvents">Активные / все события</button><details><summary>Добавить событие / импорт CSV, TSV, текста</summary><p>Формат: этап;очки;награда;кубики;жетоны. Неизвестные количества оставляйте пустыми. Для партнёрских накопительных порогов включите соответствующий флажок.</p><div id="manualImport"></div></details><p id="eventZone"></p><nav id="eventTabs" aria-label="Тип события"></nav><div id="eventCards"></div></section>
             <section data-page="home">
                 <h2>Аккаунты и ресурсы</h2>
@@ -759,7 +759,7 @@ function solveDig({w,h,pieces,marks,rotate,cost=[]}){
   }).sort((a,b)=>a.length-b.length);
   const area=pieces.reduce((s,[x,y])=>s+x*y,0);
   let total=0;
-  const sample=groups.reduce((s,g)=>s*g.length,1)>180000;
+  const sample=groups.reduce((s,g)=>s*g.length,1)>(n<=42&&pieces.length<=4?6000000:180000);
   function record(){
     if(hits.some(i=>!used[i]))return;
     total++;
@@ -767,6 +767,20 @@ function solveDig({w,h,pieces,marks,rotate,cost=[]}){
   }
   function visit(k){
     if(k===groups.length)return record();
+    // Batch the last piece so the occupied prefix is counted just once.
+    if(k===groups.length-1){
+      const need=hits.filter(i=>!used[i]);
+      let ways=0;
+      next: for(const cells of groups[k]){
+        for(const i of cells)if(used[i])continue next;
+        for(const i of need)if(!cells.includes(i))continue next;
+        ways++;
+        for(const i of cells)counts[i]++;
+      }
+      total+=ways;
+      if(ways)for(let i=0;i<n;i++)if(used[i])counts[i]+=ways;
+      return;
+    }
     for(const cells of groups[k]){
       if(cells.some(i=>used[i]))continue;
       for(const i of cells)used[i]=1;
@@ -805,7 +819,8 @@ const levels=[
  [5,5,[[1,3],[1,3],[1,3]],[22,32,33,34,44]],
  [6,4,[[1,4],[2,2],[1,3]]],
  [4,6,[[1,3],[1,3],[1,3]],[],[12,15,23,24,33,34,42,45]],
- [6,6,[[1,1],[2,2],[1,3]],[11,16,61,66],[12,15,21,26,51,56,62,65]]
+ [6,6,[[1,1],[2,2],[1,3]],[11,16,61,66],[12,15,21,26,51,56,62,65]],
+ [7,6,[[1,4],[2,2],[1,3],[1,2]]]
 ];
 function preset(level){
   const [h,w,pieces,holes=[],locks=[]]=levels[level-1];
