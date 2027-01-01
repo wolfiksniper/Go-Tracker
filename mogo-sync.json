@@ -1,15 +1,7 @@
 {
-  "lastAttemptAt": "2026-12-31T17:18:19Z",
+  "lastAttemptAt": "2027-01-01T18:04:46Z",
   "lastSuccessAt": "2026-12-31T17:18:26Z",
   "result": {
-    "status": "partial",
-    "checkedAt": "2026-12-31T17:18:26Z",
-    "rows": 108,
-    "rewardTables": 3,
-    "warnings": [
-      "tycoon-class-dec-30-2026: rewards not published"
-    ],
-    "lastAttemptAt": "2026-12-31T17:18:19Z",
-    "nextAttemptAt": "2027-01-01T17:18:19Z"
+    "status": "checking"
   }
 }
